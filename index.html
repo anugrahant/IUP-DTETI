@@ -1339,6 +1339,13 @@
      return;
    }
 
+   const konfirmasi2 = confirm('Mohon dicek kembali untuk menuliskan nama Bapak/Ibu pada kolom catatan pewawancara. Lanjutkan simpan?');
+   if (!konfirmasi2) {
+     const notesEl = document.getElementById('evalNotes');
+     if (notesEl) notesEl.focus();
+     return;
+   }
+
    const id = Number(document.getElementById('evalId').value);
    const a = applicants.find(x => x.id === id);
    if (!a) return;
