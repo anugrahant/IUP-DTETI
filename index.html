@@ -1273,17 +1273,39 @@
     }
 
     function openAdminModal(id) {
-      const a = applicants.find(x => x.id === id);
-      if (!a) return;
-      document.getElementById('editAdminId').value = a.id;
-      document.getElementById('modalAdminName').textContent = a.nama;
-      document.getElementById('editVerif').value = a.verif;
-      document.getElementById('editJadwal').value = a.jadwal || '';
-      document.getElementById('editInt1').value = a.int1 || '';
-      document.getElementById('editInt2').value = a.int2 || '';
-      document.getElementById('editZoom').value = a.zoom || '';
-      document.getElementById('adminModal').classList.remove('hidden');
-    }
+  const a = applicants.find(x => x.id === id);
+  if (!a) return;
+  document.getElementById('editAdminId').value = a.id;
+  document.getElementById('modalAdminName').textContent = a.nama;
+
+  const linkBtn = (label, url) => url
+    ? `<a href="${url}" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-50 text-ugm-blue text-xs font-semibold hover:bg-blue-100 transition inline-flex items-center gap-1">${label} &nearr;</a>`
+    : `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-xs">${label} (kosong)</span>`;
+
+  document.getElementById('adminModalDocs').innerHTML = `
+    <p class="text-[11px] font-bold uppercase text-slate-500">Berkas Pendaftaran (${a.sma})</p>
+    <div class="text-xs text-slate-600 mb-1.5">
+      <strong>B. Inggris:</strong> ${a.engType} (${a.engScore}) &bull; <strong>UTBK/SAT:</strong> ${a.utbk} / ${a.sat}
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      ${linkBtn('CV', a.linkCv)}
+      ${linkBtn('Motlet', a.linkMotlet)}
+      ${linkBtn('B. Inggris', a.linkEng)}
+      ${linkBtn('Rapor', a.linkRapor)}
+      ${linkBtn('KTP / Paspor', a.linkKtp)}
+      ${linkBtn('KK', a.linkKk)}
+      ${linkBtn('Financial Commitment', a.linkFin)}
+      ${linkBtn('Prestasi', a.linkPrestasi)}
+    </div>
+  `;
+
+  document.getElementById('editVerif').value = a.verif;
+  document.getElementById('editJadwal').value = a.jadwal || '';
+  document.getElementById('editInt1').value = a.int1 || '';
+  document.getElementById('editInt2').value = a.int2 || '';
+  document.getElementById('editZoom').value = a.zoom || '';
+  document.getElementById('adminModal').classList.remove('hidden');
+}
 
     async function saveAdminEdit(e) {
       e.preventDefault();
