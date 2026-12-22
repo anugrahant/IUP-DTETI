@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Seleksi IUP DTETI UGM 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ugm: {
+              navy: '#0B2E59',
+              blue: '#164E8A',
+              gold: '#F2B705',
+              light: '#F4F7FB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #F4F7FB; color: #1E293B; }
+    .fade-in { animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .badge-ok { background:#DCFCE7; color:#166534; }
+    .badge-warn { background:#FEF3C7; color:#92400E; }
+    .badge-miss { background:#FEE2E2; color:#991B1B; }
+    .badge-info { background:#DBEAFE; color:#1E40AF; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-ugm-navy text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-ugm-gold text-ugm-navy flex items-center justify-center font-bold shadow-sm">
+          <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight tracking-tight">Portal Seleksi IUP DTETI</h1>
+          <p class="text-xs text-blue-200">Universitas Gadjah Mada &bull; Intake 2026</p>
+        </div>
+      </div>
+
+      <!-- Role Switcher -->
+      <nav class="bg-white/10 p-1 rounded-xl flex items-center gap-1 self-start md:self-auto" aria-label="Peran Pengguna">
+        <button onclick="switchRole('pelamar')" id="nav-pelamar"
+          class="role-btn px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all bg-ugm-gold text-ugm-navy shadow-sm">
+          <i data-lucide="user" class="w-4 h-4"></i> Pelamar
+        </button>
+        <button onclick="switchRole('dosen')" id="nav-dosen"
+          class="role-btn px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all text-white hover:bg-white/10">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i> Dosen / Interviewer
+        </button>
+        <button onclick="switchRole('admin')" id="nav-admin"
+          class="role-btn px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all text-white hover:bg-white/10">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i> Administrator
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+    <!-- ==================== VIEW 1: PELAMAR ==================== -->
+    <section id="view-pelamar" class="fade-in space-y-6">
+      <!-- Sub-nav Pelamar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-ugm-navy">Portal Pelamar IUP DTETI</h2>
+          <p class="text-sm text-slate-500">Daftar baru melalui formulir 6 bagian atau cek status seleksi & jadwal wawancara Anda.</p>
+        </div>
+        <div class="flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+          <button onclick="switchPelamarTab('form')" id="tab-pelamar-form"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-ugm-navy shadow-sm transition">
+            Formulir Pendaftaran
+          </button>
+          <button onclick="switchPelamarTab('status')" id="tab-pelamar-status"
+            class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-ugm-navy transition">
+            Cek Status & Jadwal
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1A: FORMULIR PENDAFTARAN 6 BAGIAN -->
+      <div id="pelamar-form-panel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-8">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
+          <i data-lucide="info" class="w-5 h-5 text-ugm-blue shrink-0 mt-0.5"></i>
+          <div class="text-sm text-slate-700">
+            <p class="font-semibold text-ugm-navy">Panduan Pengisian:</p>
+            <p>Untuk menjaga keamanan berkas PDF, silakan unggah dokumen (KTP, KK, Rapor, CV, Motivation Letter, Sertifikat) ke Google Drive Anda dengan akses <em>Anyone with the link can view</em> lalu tempelkan tautannya di kolom yang tersedia.</p>
+          </div>
+        </div>
+
+        <form id="applicantForm" onsubmit="submitApplicantForm(event)" class="space-y-8">
+          <!-- Bagian 1 -->
+          <div>
+            <h3 class="text-base font-bold text-ugm-navy border-b border-slate-200 pb-2 mb-4 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-ugm-navy text-white text-xs flex items-center justify-center">1</span>
+              Identitas Diri & Pilihan Program Studi
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nama Lengkap Pelamar *</label>
+                <input required name="nama" type="text" placeholder="Sesuai KTP / Paspor" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Email Aktif *</label>
+                <input required name="email" type="email" placeholder="nama@email.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nomor WhatsApp *</label>
+                <input required name="wa" type="text" placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Asal SMA *</label>
+                <input required name="sma" type="text" placeholder="Nama SMA asal" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Prodi Pilihan 1 *</label>
+                <select required name="prodi1" id="formProdi1" onchange="validateEnglishScore()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none">
+                  <option value="Biomedical Engineering">Biomedical Engineering</option>
+                  <option value="Chemical Engineering">Chemical Engineering</option>
+                  <option value="Civil Engineering">Civil Engineering</option>
+                  <option value="Geodetic Engineering">Geodetic Engineering</option>
+                  <option value="Geological Engineering">Geological Engineering</option>
+                  <option value="Industrial Engineering">Industrial Engineering</option>
+                  <option value="Information Engineering">Information Engineering</option>
+                  <option value="Mechanical Engineering">Mechanical Engineering</option>
+                  <option value="Urban and Regional Planning">Urban and Regional Planning</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Prodi Pilihan 2 (Opsional)</label>
+                <select name="prodi2" id="formProdi2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none">
+                  <option value="-">-- Tidak Memilih (Kosongkan) --</option>
+                  <option value="Biomedical Engineering">Biomedical Engineering</option>
+                  <option value="Chemical Engineering">Chemical Engineering</option>
+                  <option value="Civil Engineering">Civil Engineering</option>
+                  <option value="Geodetic Engineering">Geodetic Engineering</option>
+                  <option value="Geological Engineering">Geological Engineering</option>
+                  <option value="Industrial Engineering">Industrial Engineering</option>
+                  <option value="Information Engineering">Information Engineering</option>
+                  <option value="Mechanical Engineering">Mechanical Engineering</option>
+                  <option value="Urban and Regional Planning">Urban and Regional Planning</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Link Scan KTP / Paspor (PDF/JPG)</label>
+                <input name="linkKtp" type="url" placeholder="https://drive.google.com/..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Kontak SMA / Guru BK</label>
+                <input name="kontakSma" type="text" placeholder="Nama Guru BK & No. HP" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian 2 -->
+          <div>
+            <h3 class="text-base font-bold text-ugm-navy border-b border-slate-200 pb-2 mb-4 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-ugm-navy text-white text-xs flex items-center justify-center">2</span>
+              Data Keluarga & Komitmen Finansial
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Profil / Pekerjaan Ayah</label>
+                <input name="ayah" type="text" placeholder="Contoh: PNS / Wiraswasta / Pegawai BUMN" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Profil / Pekerjaan Ibu</label>
+                <input name="ibu" type="text" placeholder="Contoh: Ibu rumah tangga / Pegawai Swasta" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Link Kartu Keluarga (PDF)</label>
+                <input name="linkKk" type="url" placeholder="https://drive.google.com/..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Link Letter of Financial Commitment (PDF)</label>
+                <input name="linkFin" type="url" placeholder="Bermeterai Rp10.000 (um.ugm.ac.id/dokumen-penting/)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian 3 -->
+          <div>
+            <h3 class="text-base font-bold text-ugm-navy border-b border-slate-200 pb-2 mb-4 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-ugm-navy text-white text-xs flex items-center justify-center">3</span>
+              Kemampuan Bahasa Inggris (Valid 2 Tahun Terakhir)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Jenis Sertifikat *</label>
+                <select name="engType" id="formEngType" onchange="validateEnglishScore()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none">
+                  <option value="AcEPT UGM">AcEPT UGM (min. 268)</option>
+                  <option value="IELTS">IELTS Academic (min. 6.0)</option>
+                  <option value="TOEFL iBT">TOEFL iBT (min. 61)</option>
+                  <option value="ITP TOEFL">ITP / PBT TOEFL (min. 500)</option>
+                  <option value="Duolingo">Duolingo English Test (min. 110)</option>
+                  <option value="Belum punya">Belum punya (akan ikut AcEPT UGM)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Skor Bahasa Inggris</label>
+                <input name="engScore" id="formEngScore" oninput="validateEnglishScore()" type="text" placeholder="Contoh: 570 atau 6.5" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+                <p id="engFeedback" class="text-xs mt-1 font-medium hidden"></p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Link Sertifikat Bahasa Inggris (PDF)</label>
+                <input name="linkEng" type="url" placeholder="https://drive.google.com/..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Opsi Tes AcEPT</label>
+                <select name="aceptOption" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none">
+                  <option value="Gunakan sertifikat yang diunggah">Gunakan sertifikat yang diunggah</option>
+                  <option value="Ikut tes AcEPT UGM">Tetap ingin mengikuti tes AcEPT UGM</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian 4 -->
+          <div>
+            <h3 class="text-base font-bold text-ugm-navy border-b border-slate-200 pb-2 mb-4 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-ugm-navy text-white text-xs flex items-center justify-center">4</span>
+              Rekam Akademik, SNBT/UTBK & SAT/GMST
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Skor SNBT / UTBK (Jika ada)</label>
+                <input name="utbk" type="text" placeholder="Contoh: 648" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Skor SAT (Pengganti GMST)</label>
+                <input name="sat" id="formSat" oninput="validateSatScore()" type="text" placeholder="Opsional (min. 1000)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+                <p id="satFeedback" class="text-xs mt-1 font-medium hidden"></p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Opsi Tes Skolastik</label>
+                <select name="gmstOption" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none">
+                  <option value="Ikut GMST">Mengikuti tes GMST</option>
+                  <option value="Gunakan skor SAT">Gunakan skor SAT (terverifikasi)</option>
+                </select>
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Link Rapor Semester 1–5 (PDF Gabungan / Folder Drive)</label>
+                <input name="linkRapor" type="url" placeholder="https://drive.google.com/..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian 5 -->
+          <div>
+            <h3 class="text-base font-bold text-ugm-navy border-b border-slate-200 pb-2 mb-4 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-ugm-navy text-white text-xs flex items-center justify-center">5</span>
+              Portofolio, CV, Motivation Letter & Prestasi
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Link Curriculum Vitae / CV (PDF)</label>
+                <input name="linkCv" type="url" placeholder="https://drive.google.com/..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Link Motivation Letter (PDF)</label>
+                <input name="linkMotlet" type="url" placeholder="https://drive.google.com/..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Link Sertifikat Prestasi (Opsional)</label>
+                <input name="linkPrestasi" type="url" placeholder="Gabungkan jadi 1 file PDF" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Keahlian Komputer / Pemrograman</label>
+                <input name="skills" type="text" placeholder="Contoh: Python, C++, HTML, Arduino" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Rincian Prestasi</label>
+                <textarea name="prestasiText" rows="2" placeholder="Tuliskan prestasi akademik maupun non-akademik yang pernah diraih..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian 6 -->
+          <div>
+            <h3 class="text-base font-bold text-ugm-navy border-b border-slate-200 pb-2 mb-4 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-ugm-navy text-white text-xs flex items-center justify-center">6</span>
+              Pernyataan Keaslian Dokumen
+            </h3>
+            <label class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input required type="checkbox" class="mt-1 w-4 h-4 accent-ugm-navy" />
+              <span class="text-sm text-slate-700">Saya menyatakan seluruh data dan tautan dokumen yang diunggah adalah benar, valid, dan sesuai dengan data pendaftaran pada akun <strong>admissions.ugm.ac.id</strong>.</span>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button type="reset" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Reset Form</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue transition flex items-center gap-2 shadow-sm">
+              <i data-lucide="send" class="w-4 h-4"></i> Kirim Pendaftaran
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 1B: CEK STATUS & JADWAL -->
+      <div id="pelamar-status-panel" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-ugm-navy">Cek Status Seleksi & Jadwal Wawancara</h3>
+            <p class="text-xs text-slate-500">Masukkan <strong>Email</strong> atau <strong>Nomor WhatsApp</strong> yang digunakan saat mendaftar agar data pelamar lain tetap terlindungi.</p>
+          </div>
+          <form onsubmit="lookupApplicantStatus(event)" class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="statusLookupInput" type="text" required placeholder="Contoh: alifaraniathayas@gmail.com atau 081329789006"
+                class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue transition flex items-center justify-center gap-2 shrink-0">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i> Cek Status
+            </button>
+          </form>
+          <p id="statusLookupError" class="hidden text-xs font-medium text-red-600"></p>
+          <div class="text-[11px] text-slate-400 pt-1">
+            <em>Demo cepat:</em> coba masukkan <code>alifaraniathayas@gmail.com</code> atau <code>hilalamriadi@gmail.com</code>.
+          </div>
+        </div>
+        <div id="applicantStatusCard"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: DOSEN / INTERVIEWER ==================== -->
+    <section id="view-dosen" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-ugm-navy">Panel Review & Penilaian Dosen</h2>
+          <p class="text-sm text-slate-500">Klik kartu pelamar untuk membuka berkas lengkap dan mengisi skor wawancara.</p>
+        </div>
+
+        <!-- Clean Filter Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-4 border-t border-slate-100 items-end">
+          <div class="md:col-span-4">
+            <label for="dosenSearch" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pencarian</label>
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="dosenSearch" oninput="renderDosenCards()" type="text" placeholder="Cari nama pelamar atau asal SMA..."
+                class="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+            </div>
+          </div>
+
+          <div class="md:col-span-4 md:border-l md:border-slate-200 md:pl-4">
+            <label for="dosenProdiFilter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Program Studi</label>
+            <select id="dosenProdiFilter" onchange="renderDosenCards()"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none">
+              <option value="ALL">Semua Program Studi</option>
+                  <option value="Biomedical Engineering">Biomedical Engineering</option>
+                  <option value="Chemical Engineering">Chemical Engineering</option>
+                  <option value="Civil Engineering">Civil Engineering</option>
+                  <option value="Geodetic Engineering">Geodetic Engineering</option>
+                  <option value="Geological Engineering">Geological Engineering</option>
+                  <option value="Industrial Engineering">Industrial Engineering</option>
+                  <option value="Information Engineering">Information Engineering</option>
+                  <option value="Mechanical Engineering">Mechanical Engineering</option>
+                  <option value="Urban and Regional Planning">Urban and Regional Planning</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-4 md:border-l md:border-slate-200 md:pl-4">
+            <label for="dosenSort" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Urutkan</label>
+            <select id="dosenSort" onchange="renderDosenCards()"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none">
+              <option value="DEFAULT">Urutan Awal</option>
+              <option value="PRIORITY_ENG">Prioritas B. Inggris (ITP &rarr; IELTS &rarr; AcEPT &rarr; iBT)</option>
+              <option value="PRIORITY_SCHOLASTIC">Prioritas Skolastik (SAT &rarr; GMST)</option>
+              <option value="NAME_ASC">Nama (A–Z)</option>
+              <option value="NAME_DESC">Nama (Z–A)</option>
+              <option value="EVAL_DESC">Skor Wawancara (Tertinggi)</option>
+              <option value="EVAL_ASC">Skor Wawancara (Terendah)</option>
+              <option value="UTBK_DESC">Skor UTBK (Tertinggi)</option>
+              <option value="UTBK_ASC">Skor UTBK (Terendah)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+          <span id="dosenResultCount">Menampilkan 0 pelamar</span>
+          <button id="dosenResetBtn" onclick="resetDosenFilters()" class="hidden text-ugm-navy font-semibold hover:underline flex items-center gap-1">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Filter
+          </button>
+        </div>
+      </div>
+
+      <div id="dosenCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: ADMINISTRATOR ==================== -->
+    <section id="view-admin" class="hidden fade-in space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div>
+          <h2 class="text-xl font-bold text-ugm-navy">Dashboard Administrator</h2>
+          <p class="text-sm text-slate-500">Verifikasi berkas (Desk Evaluation), atur jadwal wawancara, impor/ekspor data, dan koneksi Google Sheets.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openGsheetModal()" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition flex items-center gap-1.5">
+            <i data-lucide="sheet" class="w-4 h-4"></i> Koneksi G-Sheet
+          </button>
+          <label class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i> Impor Excel
+            <input type="file" accept=".xlsx,.xls,.csv" onchange="importExcel(event)" class="hidden" />
+          </label>
+          <button onclick="exportCsv()" class="px-3.5 py-2 rounded-xl bg-ugm-navy text-white text-xs font-semibold hover:bg-ugm-blue transition flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
+          </button>
+          <button id="deleteAllBtn" onclick="confirmDeleteAll(this)" class="px-3.5 py-2 rounded-xl border border-red-300 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Semua
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="adminKpi"></div>
+
+      <!-- Admin Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <h3 class="font-bold text-ugm-navy">Daftar Seluruh Pelamar</h3>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="adminSort" onchange="renderAdminTable()"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none">
+              <option value="DEFAULT">Urutan Awal</option>
+              <option value="PRIORITY_ENG">Prioritas B. Inggris (ITP &rarr; IELTS &rarr; AcEPT &rarr; iBT)</option>
+              <option value="PRIORITY_SCHOLASTIC">Prioritas Skolastik (SAT &rarr; GMST)</option>
+              <option value="NAME_ASC">Nama (A–Z)</option>
+              <option value="NAME_DESC">Nama (Z–A)</option>
+              <option value="EVAL_DESC">Skor Wawancara (Tertinggi)</option>
+              <option value="EVAL_ASC">Skor Wawancara (Terendah)</option>
+              <option value="UTBK_DESC">Skor UTBK (Tertinggi)</option>
+              <option value="UTBK_ASC">Skor UTBK (Terendah)</option>
+            </select>
+            <input id="adminSearch" oninput="renderAdminTable()" type="text" placeholder="Cari nama, email, SMA..."
+              class="sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Pelamar</th>
+                <th class="px-4 py-3">Prodi Pilihan 1</th>
+                <th class="px-4 py-3">B. Inggris</th>
+                <th class="px-4 py-3">Verifikasi</th>
+                <th class="px-4 py-3">Jadwal & Pewawancara</th>
+                <th class="px-4 py-3">Skor Wawancara</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: DETAIL & PENILAIAN DOSEN -->
+  <div id="dosenModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <h3 id="modalDosenName" class="text-xl font-bold text-ugm-navy"></h3>
+          <p id="modalDosenSub" class="text-sm text-slate-500"></p>
+        </div>
+        <button onclick="closeModal('dosenModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="modalDosenBody" class="space-y-4"></div>
+      <form onsubmit="saveDosenEvaluation(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+        <input type="hidden" id="evalId" />
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 pb-2">
+          <h4 class="font-bold text-ugm-navy text-sm flex items-center gap-2"><i data-lucide="edit-3" class="w-4 h-4"></i> Poin Penilaian Pelamar (Skala Level 1–4)</h4>
+          <span id="evalLiveScoreBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-ugm-navy text-white self-start sm:self-auto">Total: 0 / 20 &bull; Skor: 0</span>
+        </div>
+
+        <div id="rubricFields" class="space-y-3"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Rekomendasi</label>
+            <select id="evalStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="Direkomendasikan">Direkomendasikan</option>
+              <option value="Dipertimbangkan">Dipertimbangkan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Usulan ke Prodi Pilihan 2?</label>
+            <select id="evalProdi2Rec" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="Ya, dapat diusulkan ke Prodi Pilihan 2">Ya, dapat diusulkan ke Prodi Pilihan 2</option>
+              <option value="Tidak diusulkan ke Prodi Pilihan 2">Tidak diusulkan ke Prodi Pilihan 2</option>
+              <option value="Tidak ada Prodi Pilihan 2">Tidak ada Prodi Pilihan 2</option>
+            </select>
+            <p class="text-[11px] text-slate-500 mt-1">Jika tidak diterima di Prodi Pilihan 1, apakah dapat diusulkan ke Prodi Pilihan 2?</p>
+          </div>
+        </div>
+
+        <input type="hidden" id="evalScore" />
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Catatan Pewawancara</label>
+          <textarea id="evalNotes" rows="2" placeholder="Motivasi, kesiapan akademik, komunikasi bahasa Inggris..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" id="resetEvalBtn" onclick="confirmResetDosenEval(this)" class="px-4 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-semibold hover:bg-red-100 transition">Hapus Penilaian</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('dosenModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 bg-white">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue">Simpan Penilaian</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT ADMIN (VERIFIKASI & JADWAL) -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-ugm-navy">Verifikasi & Penjadwalan</h3>
+          <p id="modalAdminName" class="text-sm text-slate-500"></p>
+        </div>
+        <button onclick="closeModal('adminModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveAdminEdit(event)" class="space-y-4">
+        <input type="hidden" id="editAdminId" />
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Status Verifikasi Berkas (Desk Evaluation)</label>
+          <select id="editVerif" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+            <option value="Terverifikasi">Terverifikasi</option>
+            <option value="Perlu Revisi">Perlu Revisi</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Jadwal Wawancara</label>
+          <input id="editJadwal" type="text" placeholder="Contoh: 10 Juni 2026, 09.00 WIB" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Interviewer 1</label>
+            <input id="editInt1" type="text" placeholder="Nama Dosen 1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Interviewer 2</label>
+            <input id="editInt2" type="text" placeholder="Nama Dosen 2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Tautan Zoom</label>
+          <input id="editZoom" type="url" placeholder="https://ugm-id.zoom.us/j/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('adminModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KONEKSI G-SHEET -->
+  <div id="gsheetModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-ugm-navy flex items-center gap-2"><i data-lucide="sheet" class="w-5 h-5 text-emerald-600"></i> Koneksi Google Apps Script API</h3>
+        <button onclick="closeModal('gsheetModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-sm text-slate-600">Tempelkan URL Web App Google Apps Script (berakhiran <code>/exec</code>) agar portal ini membaca & menyimpan data langsung ke Google Sheets Anda saat di-host di GitHub Pages.</p>
+      <div>
+        <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">URL API (/exec)</label>
+        <input id="gsheetUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('gsheetModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Tutup</button>
+        <button onclick="saveGsheetUrl()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Simpan URL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-ugm-navy text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium z-50 flex items-center gap-2"></div>
+
+  <script>
+    const INITIAL_DATA = [
+      { id: 1, nama: "Afiq Ridhwan Hanif Abdul Aziz", email: "afiqphotograph@gmail.com", wa: "089527554192", sma: "SMA BIAS Yogyakarta", prodi1: "Information Engineering", prodi2: "Information Engineering", engType: "Belum punya", engScore: "-", utbk: "595.98", sat: "-", verif: "Menunggu Verifikasi", jadwal: "", int1: "", int2: "", zoom: "", evalScore: "", evalStatus: "", evalNotes: "", prestasi: "Juara 2 GYIIF 2026; Juara 3 Taekwondo se-Indonesia 2026", skills: "C++", linkCv: "https://drive.google.com/open?id=19JTD1SPWyTPoHj4YCP2LYe54HWWX5ByL", linkMotlet: "https://drive.google.com/open?id=1XnG1QLhOAB24e8UtZJiUo-BIEsDqxvS4", linkEng: "https://drive.google.com/open?id=16xdviJ_-8TOh_ColXCR2Me_luQZyc-W2", linkRapor: "https://drive.google.com/open?id=1H0on-IJeOcPGlNoHLRCqpqU2ZOPBcx5d" },
+      { id: 2, nama: "Alifarani Athaya Syifa", email: "alifaraniathayas@gmail.com", wa: "081329789006", sma: "SMA N 8 Yogyakarta", prodi1: "Biomedical Engineering", prodi2: "-", engType: "ITP TOEFL", engScore: "570", utbk: "694", sat: "-", verif: "Terverifikasi", jadwal: "10 Juni 2026, 09.00 WIB", int1: "Dr. Eng. Budi", int2: "Prof. Sari", zoom: "https://zoom.us", evalScore: "88", evalStatus: "Direkomendasikan", evalNotes: "Sangat baik, prestasi riset menonjol.", prestasi: "Medali Perak ISCF 2024; Juara 3 LPB DIY 2024", skills: "-", linkCv: "https://drive.google.com/open?id=131AAvbZ-vtSbbiBxHbPQOTjptN9jd6XE", linkMotlet: "https://drive.google.com/open?id=15bq1L_OD8sJbZIUXJnFTlVSjJRKrQcSC", linkEng: "https://drive.google.com/open?id=1fbqqQ9-xv4zutiVwkN4iEeUWXRRWeEi2", linkRapor: "https://drive.google.com/open?id=1kySOQaJiVDNWaGsiUUhMsRG6K_4HWGz8" },
+      { id: 3, nama: "Ammareza Muntazar", email: "muntazarammareza@gmail.com", wa: "087785477188", sma: "SMA Islam Al-Azhar 1 Jakarta", prodi1: "Information Engineering", prodi2: "Industrial Engineering", engType: "IELTS", engScore: "6.0", utbk: "621.76", sat: "-", verif: "Menunggu Verifikasi", jadwal: "", int1: "", int2: "", zoom: "", evalScore: "", evalStatus: "", evalNotes: "", prestasi: "-", skills: "-", linkCv: "https://drive.google.com/open?id=1lzBd0yrJWFnjl9J2VFs485isfAlgRA2w", linkMotlet: "https://drive.google.com/open?id=1SDBHexHRXmUutsFfmsS4liOrSuSoHSFY", linkEng: "https://drive.google.com/open?id=1dzK33oep8YLz_Af2N7KPS3e4cZa3JM1h", linkRapor: "https://drive.google.com/open?id=1e1LXgofPcY0guUVZ7YzVxTPwU__gzt4M" },
+      { id: 4, nama: "Aviceena Hilal Amriadi", email: "hilalamriadi@gmail.com", wa: "081275369326", sma: "SMA Muhammadiyah 1 Yogyakarta", prodi1: "Information Engineering", prodi2: "Mechanical Engineering", engType: "ITP TOEFL", engScore: "570", utbk: "648", sat: "533 (GMST Reguler)", verif: "Terverifikasi", jadwal: "10 Juni 2026, 10.00 WIB", int1: "", int2: "", zoom: "", evalScore: "", evalStatus: "", evalNotes: "", prestasi: "Juara 3 Speech Competition UAD 2024; Bronze Kangaroo Math 2025", skills: "HTML in VSCode", linkCv: "https://drive.google.com/open?id=14etzJGZzJaJUrrCMRrIsopWxPuncaaEj", linkMotlet: "https://drive.google.com/open?id=1_RjVKUE0iv267RhqfLkEe1SuFHLMoShT", linkEng: "https://drive.google.com/open?id=1tmfZbprAUItLC50xmovkHHwsDddqYgVg", linkRapor: "https://drive.google.com/open?id=1Jf0h6E8I0lPymnPgHuhk-C6hvTRTOFOk" },
+      { id: 5, nama: "Clemens Maris Arrow", email: "clemens.arrow@gmail.com", wa: "085773610010", sma: "SMA Kolese De Britto Yogyakarta", prodi1: "Biomedical Engineering", prodi2: "Mechanical Engineering", engType: "AcEPT UGM", engScore: "302", utbk: "590", sat: "-", verif: "Menunggu Verifikasi", jadwal: "", int1: "", int2: "", zoom: "", evalScore: "", evalStatus: "", evalNotes: "", prestasi: "-", skills: "-", linkCv: "https://drive.google.com/open?id=1-RMWMAz450cE_CF9UhaQA4tHUqRCOGkl", linkMotlet: "https://drive.google.com/open?id=1BBpJ2HbAZnFeRpllUGAxBImvdTiEERzJ", linkEng: "https://drive.google.com/open?id=1xfduWT18JA2WfD9T1YeM_TsEJNzegAsw", linkRapor: "https://drive.google.com/open?id=1PIfN_xow1Ocv0moT5RC7e-PyZDVofHmP" }
+    ];
+
+    let applicants = JSON.parse(localStorage.getItem('iup_dteti_applicants')) || INITIAL_DATA;
+
+    function persist() {
+      localStorage.setItem('iup_dteti_applicants', JSON.stringify(applicants));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerHTML = `<span>${msg}</span>`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function switchRole(role) {
+      ['pelamar', 'dosen', 'admin'].forEach(r => {
+        document.getElementById(`view-${r}`).classList.toggle('hidden', r !== role);
+        const btn = document.getElementById(`nav-${r}`);
+        if (r === role) {
+          btn.className = 'role-btn px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all bg-ugm-gold text-ugm-navy shadow-sm';
+        } else {
+          btn.className = 'role-btn px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-all text-white hover:bg-white/10';
+        }
+      });
+      if (role === 'dosen') renderDosenCards();
+      if (role === 'admin') renderAdminAll();
+      
+      lucide.createIcons();
+    }
+
+    function switchPelamarTab(tab) {
+      const isForm = tab === 'form';
+      document.getElementById('pelamar-form-panel').classList.toggle('hidden', !isForm);
+      document.getElementById('pelamar-status-panel').classList.toggle('hidden', isForm);
+      document.getElementById('tab-pelamar-form').className = isForm
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-ugm-navy shadow-sm transition'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-ugm-navy transition';
+      document.getElementById('tab-pelamar-status').className = !isForm
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-ugm-navy shadow-sm transition'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-ugm-navy transition';
+      
+    }
+
+    function validateEnglishScore() {
+      const type = document.getElementById('formEngType').value;
+      const prodi = document.getElementById('formProdi1').value;
+      const val = parseFloat(document.getElementById('formEngScore').value);
+      const fb = document.getElementById('engFeedback');
+      if (type === 'Belum punya' || isNaN(val)) { fb.classList.add('hidden'); return; }
+      const isUrp = prodi === 'Urban and Regional Planning';
+      const mins = {
+        'AcEPT UGM': isUrp ? 326 : 268,
+        'IELTS': isUrp ? 6.5 : 6.0,
+        'TOEFL iBT': isUrp ? 80 : 61,
+        'ITP TOEFL': isUrp ? 550 : 500,
+        'Duolingo': 110
+      };
+      const req = mins[type];
+      fb.classList.remove('hidden');
+      if (val >= req) {
+        fb.textContent = `Memenuhi syarat minimum (${type} ≥ ${req})`;
+        fb.className = 'text-xs mt-1 font-medium text-emerald-700';
+      } else {
+        fb.textContent = `Di bawah syarat minimum (${type} ≥ ${req}) — disarankan ikut AcEPT UGM`;
+        fb.className = 'text-xs mt-1 font-medium text-amber-700';
+      }
+    }
+
+    function validateSatScore() {
+      const raw = document.getElementById('formSat').value.trim();
+      const fb = document.getElementById('satFeedback');
+      const val = parseFloat(raw.replace(',', '.'));
+      if (!raw || isNaN(val)) { fb.classList.add('hidden'); return; }
+      fb.classList.remove('hidden');
+      if (val >= 1000) {
+        fb.textContent = `Memenuhi syarat minimum (SAT ≥ 1000)`;
+        fb.className = 'text-xs mt-1 font-medium text-emerald-700';
+      } else {
+        fb.textContent = `Di bawah syarat minimum (SAT ≥ 1000) — disarankan ikut GMST`;
+        fb.className = 'text-xs mt-1 font-medium text-amber-700';
+      }
+    }
+
+    function submitApplicantForm(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const newApp = {
+        id: Date.now(),
+        nama: fd.get('nama'),
+        email: fd.get('email'),
+        wa: fd.get('wa'),
+        sma: fd.get('sma'),
+        prodi1: fd.get('prodi1'),
+        prodi2: fd.get('prodi2') || '-',
+        engType: fd.get('engType'),
+        engScore: fd.get('engScore') || '-',
+        utbk: fd.get('utbk') || '-',
+        sat: fd.get('sat') || '-',
+        prestasi: fd.get('prestasiText') || '-',
+        skills: fd.get('skills') || '-',
+        linkCv: fd.get('linkCv') || '',
+        linkMotlet: fd.get('linkMotlet') || '',
+        linkEng: fd.get('linkEng') || '',
+        linkRapor: fd.get('linkRapor') || '',
+        verif: 'Menunggu Verifikasi',
+        jadwal: '', int1: '', int2: '', zoom: '',
+        evalScore: '', evalStatus: '', evalNotes: ''
+      };
+      applicants.unshift(newApp);
+      persist();
+      e.target.reset();
+      document.getElementById('engFeedback').classList.add('hidden');
+      document.getElementById('satFeedback').classList.add('hidden');
+      showToast('Pendaftaran berhasil dikirim dan masuk ke Panel Admin & Dosen!');
+      document.getElementById('statusLookupInput').value = newApp.email;
+      switchPelamarTab('status');
+      renderApplicantStatusByObj(newApp);
+    }
+
+    function lookupApplicantStatus(e) {
+      e.preventDefault();
+      const q = document.getElementById('statusLookupInput').value.trim().toLowerCase();
+      const qDigits = q.replace(/\D/g, '');
+      const err = document.getElementById('statusLookupError');
+      const a = applicants.find(x =>
+        (x.email && x.email.toLowerCase() === q) ||
+        (qDigits.length >= 8 && String(x.wa || '').replace(/\D/g, '') === qDigits)
+      );
+      if (!a) {
+        err.textContent = 'Data tidak ditemukan. Pastikan Email atau Nomor WhatsApp sesuai dengan saat pendaftaran.';
+        err.classList.remove('hidden');
+        document.getElementById('applicantStatusCard').innerHTML = '';
+        return;
+      }
+      err.classList.add('hidden');
+      renderApplicantStatusByObj(a);
+    }
+
+    function renderApplicantStatusByObj(a) {
+      const box = document.getElementById('applicantStatusCard');
+      if (!a) { box.innerHTML = ''; return; }
+      const verifBadge = a.verif === 'Terverifikasi' ? 'badge-ok' : a.verif === 'Perlu Revisi' ? 'badge-miss' : 'badge-warn';
+      const interviewers = [a.int1, a.int2].filter(Boolean).join(' &bull; ');
+      box.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h3 class="text-lg font-bold text-ugm-navy">${a.nama}</h3>
+              <p class="text-sm text-slate-500">${a.sma} &bull; ${a.prodi1}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold ${verifBadge} self-start sm:self-auto">${a.verif}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-xs font-semibold uppercase text-slate-500 mb-1">Stage 1: Desk Evaluation</p>
+              <p class="font-bold text-ugm-navy">${a.verif}</p>
+              <p class="text-xs text-slate-500 mt-1">B. Inggris: ${a.engType} (${a.engScore})</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <p class="text-xs font-semibold uppercase text-slate-500">Stage 2: Jadwal & Pewawancara</p>
+              <p class="font-bold text-ugm-navy">${a.jadwal || 'Belum dijadwalkan'}</p>
+              <p class="text-xs text-slate-600"><strong>Interviewer:</strong> ${interviewers || 'Menyusul dari Admin'}</p>
+              ${a.zoom
+                ? `<a href="${a.zoom}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 mt-1 rounded-lg bg-ugm-navy text-white text-xs font-semibold hover:bg-ugm-blue transition">Buka Tautan Zoom &rarr;</a>`
+                : '<p class="text-xs text-slate-400">Tautan Zoom menyusul dari Admin</p>'}
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-xs font-semibold uppercase text-slate-500 mb-1">Hasil Seleksi</p>
+              <p class="font-bold text-ugm-navy">${a.evalStatus ? (a.evalStatus === 'Direkomendasikan' ? 'Diusulkan Seleksi Final ke FT (Direkomendasikan)' : 'Dipertimbangkan') : 'Dalam Proses Evaluasi'}</p>
+              <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">Hasil ini bukan pengumuman penerimaan akhir. Silakan tetap memantau pengumuman resmi melalui akun <strong>admissions.ugm.ac.id / UM UGM</strong>.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function sortApplicants(list, mode) {
+      const arr = [...list];
+      const num = (v) => {
+        const m = String(v || '').replace(',', '.').match(/\d+(\.\d+)?/);
+        return m ? parseFloat(m[0]) : null;
+      };
+      const engRank = (t) => {
+        const s = String(t || '').toLowerCase();
+        if (s.includes('itp') || s.includes('pbt')) return 1;
+        if (s.includes('ielts')) return 2;
+        if (s.includes('acept')) return 3;
+        if (s.includes('ibt')) return 4;
+        if (s.includes('duolingo')) return 5;
+        return 99;
+      };
+      const satGmstInfo = (a) => {
+        const raw = String(a.sat || '').trim();
+        const lower = raw.toLowerCase();
+        const val = num(raw);
+        if (!raw || raw === '-' || val === null) return { rank: 99, val: null };
+        if (lower.includes('gmst')) return { rank: 2, val };
+        return { rank: 1, val };
+      };
+      if (mode === 'PRIORITY_ENG') {
+        return arr.sort((a, b) => {
+          const ra = engRank(a.engType), rb = engRank(b.engType);
+          if (ra !== rb) return ra - rb;
+          return (num(b.engScore) ?? -Infinity) - (num(a.engScore) ?? -Infinity);
+        });
+      }
+      if (mode === 'PRIORITY_SCHOLASTIC') {
+        return arr.sort((a, b) => {
+          const sa = satGmstInfo(a), sb = satGmstInfo(b);
+          if (sa.rank !== sb.rank) return sa.rank - sb.rank;
+          return (sb.val ?? -Infinity) - (sa.val ?? -Infinity);
+        });
+      }
+      if (mode === 'NAME_ASC') return arr.sort((a, b) => (a.nama || '').localeCompare(b.nama || ''));
+      if (mode === 'NAME_DESC') return arr.sort((a, b) => (b.nama || '').localeCompare(a.nama || ''));
+      if (mode === 'EVAL_DESC') return arr.sort((a, b) => (num(b.evalScore) ?? -Infinity) - (num(a.evalScore) ?? -Infinity));
+      if (mode === 'EVAL_ASC') return arr.sort((a, b) => (num(a.evalScore) ?? Infinity) - (num(b.evalScore) ?? Infinity));
+      if (mode === 'UTBK_DESC') return arr.sort((a, b) => (num(b.utbk) ?? -Infinity) - (num(a.utbk) ?? -Infinity));
+      if (mode === 'UTBK_ASC') return arr.sort((a, b) => (num(a.utbk) ?? Infinity) - (num(b.utbk) ?? Infinity));
+      return arr;
+    }
+
+    function resetDosenFilters() {
+      document.getElementById('dosenSearch').value = '';
+      document.getElementById('dosenProdiFilter').value = 'ALL';
+      document.getElementById('dosenSort').value = 'DEFAULT';
+      renderDosenCards();
+    }
+
+    function renderDosenCards() {
+      const q = document.getElementById('dosenSearch').value.toLowerCase();
+      const prodi = document.getElementById('dosenProdiFilter').value;
+      const sortMode = document.getElementById('dosenSort').value;
+
+      const filtered = sortApplicants(applicants.filter(a => {
+        const matchQ = !q || a.nama.toLowerCase().includes(q) || a.sma.toLowerCase().includes(q);
+        const matchP = prodi === 'ALL' || a.prodi1 === prodi;
+        return matchQ && matchP;
+      }), sortMode);
+
+      document.getElementById('dosenResultCount').textContent = `Menampilkan ${filtered.length} dari ${applicants.length} pelamar`;
+      const hasFilter = q || prodi !== 'ALL' || sortMode !== 'DEFAULT';
+      document.getElementById('dosenResetBtn').classList.toggle('hidden', !hasFilter);
+
+      const grid = document.getElementById('dosenCardsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">Tidak ada pelamar yang sesuai filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(a => {
+        const hasEng = a.engType && a.engType !== 'Belum punya';
+        const statusBadge = a.evalStatus === 'Direkomendasikan' ? 'badge-ok' : a.evalStatus === 'Dipertimbangkan' ? 'badge-warn' : 'badge-info';
+        return `
+          <button onclick="openDosenModal(${a.id})" class="text-left bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:border-ugm-navy hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusBadge}">${a.evalStatus || 'Belum Dinilai'}</span>
+                ${a.evalScore ? `<span class="text-xs font-bold text-ugm-navy">Skor: ${a.evalScore}</span>` : ''}
+              </div>
+              <h3 class="font-bold text-ugm-navy leading-snug">${a.nama}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${a.sma}</p>
+            </div>
+            <div class="space-y-1.5 pt-3 border-t border-slate-100 text-xs">
+              <div class="flex justify-between"><span class="text-slate-500">Prodi 1</span><span class="font-semibold text-slate-700">${a.prodi1}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">B. Inggris</span><span class="font-semibold ${hasEng ? 'text-emerald-700' : 'text-amber-700'}">${a.engType} ${a.engScore !== '-' ? `(${a.engScore})` : ''}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">UTBK</span><span class="font-semibold text-slate-700">${a.utbk || '-'}</span></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    const RUBRIC_CRITERIA = [
+      {
+        key: 'motivasi',
+        title: '1. Motivasi Diri',
+        levels: [
+          'Level 1 (Rendah): Motivasi sangat terbatas atau tidak ada. Respons kurang jelas dan tidak spesifik.',
+          'Level 2 (Cukup): Motivasi cukup dengan alasan umum dan tidak terlalu spesifik.',
+          'Level 3 (Baik): Motivasi baik dengan alasan yang jelas dan spesifik, tetapi masih dapat diperdalam.',
+          'Level 4 (Sangat Baik): Motivasi sangat tinggi dengan alasan yang spesifik dan personal, menunjukkan pemahaman mendalam tentang program.'
+        ]
+      },
+      {
+        key: 'english',
+        title: '2. English Proficiency',
+        levels: [
+          'Level 1 (Rendah): Skor tes bahasa Inggris di bawah standar minimal atau keterampilan berbahasa sangat terbatas.',
+          'Level 2 (Cukup): Skor tes memenuhi standar minimal, dengan kemampuan dasar.',
+          'Level 3 (Baik): Skor tes di atas standar minimal, menunjukkan kemampuan komunikasi yang baik.',
+          'Level 4 (Sangat Baik): Skor tes sangat tinggi, menunjukkan penguasaan luar biasa dalam semua aspek bahasa Inggris.'
+        ]
+      },
+      {
+        key: 'financial',
+        title: '3. Financial Commitment',
+        levels: [
+          'Level 1 (Rendah): Pemahaman terbatas tentang biaya studi, dengan sedikit atau tanpa rencana finansial yang solid.',
+          'Level 2 (Cukup): Pemahaman dasar tentang biaya studi, perlu bimbingan tambahan.',
+          'Level 3 (Baik): Pemahaman baik dan memiliki rencana finansial yang memadai dengan beberapa opsi cadangan.',
+          'Level 4 (Sangat Baik): Pemahaman mendalam dan perencanaan finansial yang matang, termasuk strategi untuk menghadapi keadaan tak terduga.'
+        ]
+      },
+      {
+        key: 'pengetahuan',
+        title: '4. Pengetahuan Umum tentang Prodi',
+        levels: [
+          'Level 1 (Rendah): Sedikit atau tidak ada pengetahuan tentang program studi, tanpa komitmen yang jelas.',
+          'Level 2 (Cukup): Memahami dasar tentang program studi, kurang dalam menunjukkan penerapan praktis.',
+          'Level 3 (Baik): Memahami dengan baik tentang program studi, termasuk komitmen untuk menjalani dan memanfaatkannya.',
+          'Level 4 (Sangat Baik): Memahami secara mendalam tentang program studi, termasuk bagaimana program akan memengaruhi tujuan karier dan pribadi, dengan ekspektasi yang realistis.'
+        ]
+      },
+      {
+        key: 'proyeksi',
+        title: '5. Proyeksi Kemampuan Menyelesaikan Studi',
+        levels: [
+          'Level 1 (Rendah): Belum memiliki strategi belajar yang jelas, manajemen waktu kurang baik, serta kesulitan mengidentifikasi dan menyelesaikan konflik atau hambatan selama studi.',
+          'Level 2 (Cukup): Memiliki strategi belajar dan pengaturan waktu pada tingkat dasar, namun penerapannya belum konsisten. Kemampuan menghadapi konflik atau tekanan akademik masih memerlukan pendampingan.',
+          'Level 3 (Baik): Menunjukkan strategi belajar yang terstruktur, mampu mengatur waktu dengan cukup baik antara akademik dan tanggung jawab lain, serta dapat mengelola konflik atau hambatan studi secara adaptif.',
+          'Level 4 (Sangat Baik): Menunjukkan strategi belajar yang efektif dan mandiri, manajemen waktu yang sangat baik dan konsisten, serta kemampuan matang dalam mengelola konflik, tekanan, dan tantangan akademik maupun personal sehingga mendukung penyelesaian studi secara optimal dan tepat waktu.'
+        ]
+      }
+    ];
+
+    function updateRubricTotal() {
+      let sum = 0;
+      let count = 0;
+      RUBRIC_CRITERIA.forEach(c => {
+        const el = document.getElementById('rubric_' + c.key);
+        if (el && el.value) {
+          sum += Number(el.value);
+          count++;
+        }
+      });
+      const score100 = Math.round((sum / 20) * 100);
+      document.getElementById('evalScore').value = count > 0 ? score100 : '';
+      document.getElementById('evalLiveScoreBadge').textContent = `Total: ${sum} / 20 • Skor: ${score100}`;
+    }
+
+    function openDosenModal(id) {
+      const a = applicants.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('evalId').value = a.id;
+      document.getElementById('modalDosenName').textContent = a.nama;
+      document.getElementById('modalDosenSub').textContent = `${a.sma} • Pilihan 1: ${a.prodi1}${a.prodi2 && a.prodi2 !== '-' ? ' • Pilihan 2: ' + a.prodi2 : ''} • WA: ${a.wa}`;
+      document.getElementById('evalScore').value = a.evalScore || '';
+      document.getElementById('evalStatus').value = a.evalStatus || 'Direkomendasikan';
+      document.getElementById('evalProdi2Rec').value = a.evalProdi2Rec || (a.prodi2 && a.prodi2 !== '-' ? 'Ya, dapat diusulkan ke Prodi Pilihan 2' : 'Tidak ada Prodi Pilihan 2');
+      document.getElementById('evalNotes').value = a.evalNotes || '';
+
+      const saved = a.evalRubric || {};
+      document.getElementById('rubricFields').innerHTML = RUBRIC_CRITERIA.map(c => `
+        <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
+          <label for="rubric_${c.key}" class="block text-xs font-bold text-ugm-navy">${c.title} *</label>
+          <select id="rubric_${c.key}" required onchange="updateRubricTotal()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white leading-relaxed">
+            <option value="">-- Pilih Level (1–4) --</option>
+            ${c.levels.map((desc, idx) => `<option value="${idx + 1}" ${Number(saved[c.key]) === idx + 1 ? 'selected' : ''}>${desc}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+      updateRubricTotal();
+
+      const linkBtn = (label, url) => url
+        ? `<a href="${url}" target="_blank" class="px-3 py-1.5 rounded-lg bg-blue-50 text-ugm-blue text-xs font-semibold hover:bg-blue-100 transition flex items-center gap-1.5"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> ${label}</a>`
+        : `<span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 text-xs">${label} (kosong)</span>`;
+
+      document.getElementById('modalDosenBody').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-xs text-slate-500 block">Bahasa Inggris</span><span class="font-semibold">${a.engType} (${a.engScore})</span></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><span class="text-xs text-slate-500 block">UTBK / SAT</span><span class="font-semibold">${a.utbk} / ${a.sat}</span></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 sm:col-span-2"><span class="text-xs text-slate-500 block">Prestasi</span><span class="font-medium">${a.prestasi || '-'}</span></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 sm:col-span-2"><span class="text-xs text-slate-500 block">Keahlian Komputer</span><span class="font-medium">${a.skills || '-'}</span></div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          ${linkBtn('CV', a.linkCv)}
+          ${linkBtn('Motivation Letter', a.linkMotlet)}
+          ${linkBtn('Sertifikat B. Inggris', a.linkEng)}
+          ${linkBtn('Rapor', a.linkRapor)}
+        </div>
+      `;
+      document.getElementById('dosenModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function saveDosenEvaluation(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('evalId').value);
+      const a = applicants.find(x => x.id === id);
+      if (!a) return;
+      const rubric = {};
+      RUBRIC_CRITERIA.forEach(c => {
+        rubric[c.key] = Number(document.getElementById('rubric_' + c.key).value);
+      });
+      a.evalRubric = rubric;
+      a.evalScore = document.getElementById('evalScore').value;
+      a.evalStatus = document.getElementById('evalStatus').value;
+      a.evalProdi2Rec = document.getElementById('evalProdi2Rec').value;
+      a.evalNotes = document.getElementById('evalNotes').value;
+      persist();
+      closeModal('dosenModal');
+      renderDosenCards();
+      showToast(`Penilaian untuk ${a.nama} berhasil disimpan!`);
+    }
+
+    function renderAdminAll() {
+      const total = applicants.length;
+      const verif = applicants.filter(a => a.verif === 'Terverifikasi').length;
+      const scheduled = applicants.filter(a => a.jadwal).length;
+      const evaluated = applicants.filter(a => a.evalStatus).length;
+
+      document.getElementById('adminKpi').innerHTML = [
+        ['Total Pelamar', total, 'users', 'text-ugm-navy'],
+        ['Terverifikasi', verif, 'check-circle-2', 'text-emerald-700'],
+        ['Terjadwal Interview', scheduled, 'calendar', 'text-ugm-blue'],
+        ['Sudah Dinilai Dosen', evaluated, 'award', 'text-amber-700']
+      ].map(([label, val, icon, color]) => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase text-slate-500">${label}</p>
+            <p class="text-2xl font-bold ${color} mt-1">${val}</p>
+          </div>
+          <i data-lucide="${icon}" class="w-7 h-7 ${color} opacity-25"></i>
+        </div>
+      `).join('');
+
+      renderAdminTable();
+      lucide.createIcons();
+    }
+
+    function renderAdminTable() {
+      const q = document.getElementById('adminSearch').value.toLowerCase();
+      const sortMode = document.getElementById('adminSort') ? document.getElementById('adminSort').value : 'DEFAULT';
+      const rows = sortApplicants(applicants.filter(a => !q || a.nama.toLowerCase().includes(q) || a.email.toLowerCase().includes(q) || a.sma.toLowerCase().includes(q)), sortMode);
+      document.getElementById('adminTableBody').innerHTML = rows.map(a => {
+        const vb = a.verif === 'Terverifikasi' ? 'badge-ok' : a.verif === 'Perlu Revisi' ? 'badge-miss' : 'badge-warn';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3">
+              <div class="font-semibold text-ugm-navy">${a.nama}</div>
+              <div class="text-xs text-slate-500">${a.sma}</div>
+            </td>
+            <td class="px-4 py-3 text-xs font-medium">${a.prodi1}</td>
+            <td class="px-4 py-3 text-xs">${a.engType} ${a.engScore !== '-' ? `(${a.engScore})` : ''}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${vb}">${a.verif}</span></td>
+            <td class="px-4 py-3 text-xs">
+              ${a.jadwal ? `<div class="font-medium text-slate-700">${a.jadwal}</div><div class="text-slate-500">${[a.int1, a.int2].filter(Boolean).join(', ') || 'Pewawancara belum diisi'}</div>` : '<span class="text-slate-400">Belum dijadwalkan</span>'}
+            </td>
+            <td class="px-4 py-3 text-xs font-semibold">${a.evalScore ? `${a.evalScore} (${a.evalStatus})` : '<span class="text-slate-400 font-normal">Belum dinilai</span>'}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="openAdminModal(${a.id})" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ugm-navy hover:text-white text-xs font-semibold transition">Edit</button>
+                <button onclick="confirmDeleteApplicant(${a.id}, this)" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 text-xs font-semibold transition">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAdminModal(id) {
+      const a = applicants.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('editAdminId').value = a.id;
+      document.getElementById('modalAdminName').textContent = a.nama;
+      document.getElementById('editVerif').value = a.verif;
+      document.getElementById('editJadwal').value = a.jadwal || '';
+      document.getElementById('editInt1').value = a.int1 || '';
+      document.getElementById('editInt2').value = a.int2 || '';
+      document.getElementById('editZoom').value = a.zoom || '';
+      document.getElementById('adminModal').classList.remove('hidden');
+    }
+
+    function saveAdminEdit(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('editAdminId').value);
+      const a = applicants.find(x => x.id === id);
+      if (!a) return;
+      a.verif = document.getElementById('editVerif').value;
+      a.jadwal = document.getElementById('editJadwal').value;
+      a.int1 = document.getElementById('editInt1').value;
+      a.int2 = document.getElementById('editInt2').value;
+      a.zoom = document.getElementById('editZoom').value;
+      persist();
+      closeModal('adminModal');
+      renderAdminAll();
+      showToast(`Data ${a.nama} berhasil diperbarui!`);
+    }
+
+    function importExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws);
+        if (!rows.length) { showToast('File Excel kosong.'); return; }
+        applicants = rows.map((r, idx) => ({
+          id: Date.now() + idx,
+          nama: r['Nama Lengkap Pelamar'] || r['nama'] || `Pelamar ${idx + 1}`,
+          email: r['Email Address'] || r['email'] || '-',
+          wa: String(r['No. WA'] || r['wa'] || '-'),
+          sma: r['Asal SMA'] || r['sma'] || '-',
+          prodi1: r['Prodi yang dipilih (Pilihan 1)'] || r['prodi1'] || 'Information Engineering',
+          prodi2: r['Prodi yang dipilih (Pilihan 2) - Jika ada'] || r['prodi2'] || '-',
+          engType: r['Jenis Sertifikat Bahasa Inggris'] || 'Belum punya',
+          engScore: String(r['Skor Bahasa Inggris yang diperoleh sesuai sertifikat'] || '-'),
+          utbk: String(r['Skor UTBK (Jika ada)'] || '-'),
+          sat: String(r['Skor SAT (Jika ada)'] || '-'),
+          prestasi: r['Rincian prestasi yang dimiliki'] || '-',
+          skills: r['Computer/Programming Skill (Jika ada)'] || '-',
+          linkCv: r['Dokumen Curriculum Vitae/Daftar Riwayat Hidup  sesuai format  (yang diupload ke Admissions UGM). Klik di sini formatnya.'] || '',
+          linkMotlet: r['Dokumen Motivation Letter (yang diupload ke Admissions UGM)'] || '',
+          linkEng: r['Sertifikat Bahasa Inggris  (yang diupload ke UM UGM)'] || '',
+          linkRapor: r['Raport Semester 1 (yang diupload ke Admissions UGM)'] || '',
+          verif: 'Menunggu Verifikasi',
+          jadwal: r['JADWAL'] || '',
+          int1: r['INTERVIEWER 1'] || '',
+          int2: r['INTERVIEWER 2'] || '',
+          zoom: r['TAUTAN ZOOM'] || '',
+          evalScore: '', evalStatus: r['HASIL INTERVIEW'] || '', evalNotes: ''
+        }));
+        persist();
+        renderAdminAll();
+        showToast(`Berhasil mengimpor ${applicants.length} data pelamar!`);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportCsv() {
+      const ws = XLSX.utils.json_to_sheet(applicants);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Seleksi IUP DTETI');
+      XLSX.writeFile(wb, 'Data_Seleksi_IUP_DTETI_2026.csv');
+    }
+
+    function openGsheetModal() {
+      document.getElementById('gsheetUrlInput').value = localStorage.getItem('iup_dteti_gsheet_url') || '';
+      document.getElementById('gsheetModal').classList.remove('hidden');
+    }
+
+    function saveGsheetUrl() {
+      const url = document.getElementById('gsheetUrlInput').value.trim();
+      localStorage.setItem('iup_dteti_gsheet_url', url);
+      closeModal('gsheetModal');
+      showToast(url ? 'URL Google Apps Script disimpan!' : 'URL dihapus (menggunakan mode lokal).');
+    }
+
+    // 2-Click Delete Helpers
+    let deleteAllTimer = null;
+    function confirmDeleteAll(btn) {
+      if (!btn.dataset.armed) {
+        btn.dataset.armed = 'true';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition flex items-center gap-1.5 shadow-sm';
+        btn.innerHTML = '<i data-lucide="alert-triangle" class="w-4 h-4"></i> Klik Lagi untuk Hapus!';
+        lucide.createIcons();
+        deleteAllTimer = setTimeout(() => {
+          delete btn.dataset.armed;
+          btn.className = 'px-3.5 py-2 rounded-xl border border-red-300 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition flex items-center gap-1.5';
+          btn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Semua';
+          lucide.createIcons();
+        }, 4000);
+        return;
+      }
+      clearTimeout(deleteAllTimer);
+      delete btn.dataset.armed;
+      applicants = [];
+      persist();
+      renderAdminAll();
+      renderDosenCards();
+      btn.className = 'px-3.5 py-2 rounded-xl border border-red-300 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition flex items-center gap-1.5';
+      btn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Semua';
+      lucide.createIcons();
+      showToast('Seluruh data pelamar berhasil dihapus.');
+    }
+
+    const rowDeleteTimers = {};
+    function confirmDeleteApplicant(id, btn) {
+      if (!btn.dataset.armed) {
+        btn.dataset.armed = 'true';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition shadow-sm';
+        btn.textContent = 'Yakin?';
+        rowDeleteTimers[id] = setTimeout(() => {
+          if (btn && btn.dataset) delete btn.dataset.armed;
+          btn.className = 'px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 text-xs font-semibold transition';
+          btn.textContent = 'Hapus';
+        }, 4000);
+        return;
+      }
+      clearTimeout(rowDeleteTimers[id]);
+      const target = applicants.find(x => x.id === id);
+      applicants = applicants.filter(x => x.id !== id);
+      persist();
+      renderAdminAll();
+      renderDosenCards();
+      showToast(`Data ${target ? target.nama : 'pelamar'} berhasil dihapus.`);
+    }
+
+    let resetEvalTimer = null;
+    function confirmResetDosenEval(btn) {
+      if (!btn.dataset.armed) {
+        btn.dataset.armed = 'true';
+        btn.className = 'px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition shadow-sm';
+        btn.textContent = 'Klik Lagi untuk Hapus!';
+        resetEvalTimer = setTimeout(() => {
+          delete btn.dataset.armed;
+          btn.className = 'px-4 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-semibold hover:bg-red-100 transition';
+          btn.textContent = 'Hapus Penilaian';
+        }, 4000);
+        return;
+      }
+      clearTimeout(resetEvalTimer);
+      delete btn.dataset.armed;
+      const id = Number(document.getElementById('evalId').value);
+      const a = applicants.find(x => x.id === id);
+      if (a) {
+        delete a.evalRubric;
+        a.evalScore = '';
+        a.evalStatus = '';
+        a.evalProdi2Rec = '';
+        a.evalNotes = '';
+        persist();
+      }
+      btn.className = 'px-4 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-semibold hover:bg-red-100 transition';
+      btn.textContent = 'Hapus Penilaian';
+      closeModal('dosenModal');
+      renderDosenCards();
+      showToast('Penilaian wawancara berhasil dikosongkan.');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Init
+    lucide.createIcons();
+  </script>
+</body>
+</html>
