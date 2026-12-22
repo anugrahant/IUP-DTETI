@@ -1039,7 +1039,10 @@
 
       grid.innerHTML = filtered.map(a => {
         const hasEng = a.engType && a.engType !== 'Belum punya';
-        const statusBadge = a.evalStatus === 'Direkomendasikan' ? 'badge-ok' : a.evalStatus === 'Dipertimbangkan' ? 'badge-warn' : 'badge-info';
+        const statusBadge = a.evalStatus === 'Direkomendasikan' ? 'badge-ok'
+  : a.evalStatus === 'Dipertimbangkan' ? 'badge-warn'
+  : a.evalStatus === 'Ditolak' ? 'bg-red-100 text-red-700'
+  : 'badge-info';
         return `
           <button onclick="openDosenModal(${a.id})" class="text-left bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:border-ugm-navy hover:shadow-md transition flex flex-col justify-between gap-4">
             <div>
