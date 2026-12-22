@@ -1140,12 +1140,20 @@
       document.getElementById('evalProdi2Rec').value = a.evalProdi2Rec || (a.prodi2 && a.prodi2 !== '-' ? 'Ya, dapat diusulkan ke Prodi Pilihan 2' : 'Tidak ada Prodi Pilihan 2');
       document.getElementById('evalNotes').value = a.evalNotes || '';
 
+      let savedRubric = {};
+      try {
+        savedRubric = a.evalRubric ? JSON.parse(a.evalRubric) : {};
+      } catch (err) {}
+
       document.getElementById('rubricFields').innerHTML = RUBRIC_CRITERIA.map(c => `
         <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
           <label for="rubric_${c.key}" class="block text-xs font-bold text-ugm-navy">${c.title} *</label>
           <select id="rubric_${c.key}" required onchange="updateRubricTotal()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white leading-relaxed">
             <option value="">-- Pilih Level (1–4) --</option>
-            ${c.levels.map((desc, idx) => `<option value="${idx + 1}">${desc}</option>`).join('')}
+            ${c.levels.map((desc, idx) => {
+              const val = String(idx + 1);
+              return `<option value="${val}" ${String(savedRubric[c.key]) === val ? 'selected' : ''}>${desc}</option>`;
+            }).join('')}
           </select>
         </div>
       `).join('');
