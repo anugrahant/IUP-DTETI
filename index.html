@@ -1056,39 +1056,25 @@
       renderDosenCards();
     }
 
-    function renderDosenCards() {
-      const q = document.getElementById('dosenSearch').value.toLowerCase();
-      const prodi = document.getElementById('dosenProdiFilter').value;
-      const sortMode = document.getElementById('dosenSort').value;
-
-      const filtered = sortApplicants(applicants.filter(a => {
-        const matchQ = !q || a.nama.toLowerCase().includes(q) || a.sma.toLowerCase().includes(q);
-        const matchP = prodi === 'ALL' || a.prodi1 === prodi;
-        return matchQ && matchP;
-      }), sortMode);
-
-      document.getElementById('dosenResultCount').textContent = `Menampilkan ${filtered.length} dari ${applicants.length} pelamar`;
-      const hasFilter = q || prodi !== 'ALL' || sortMode !== 'DEFAULT';
-      document.getElementById('dosenResetBtn').classList.toggle('hidden', !hasFilter);
-
-      const grid = document.getElementById('dosenCardsGrid');
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">Belum ada data pelamar yang ditampilkan.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(a => {
+    grid.innerHTML = filtered.map(a => {
         const hasEng = a.engType && a.engType !== 'Belum punya';
-        const statusBadge = a.evalStatus === 'Direkomendasikan' ? 'badge-ok'
-          : a.evalStatus === 'Dipertimbangkan' ? 'badge-warn'
-          : a.evalStatus === 'Ditolak' ? 'bg-red-100 text-red-700'
+        const s1 = String(a.evalStatus1 || a.status1 || '').trim();
+        const s2 = String(a.evalStatus2 || a.status2 || '').trim();
+        const isSplit = Boolean(s1 && s2 && s1.toLowerCase() !== s2.toLowerCase());
+
+        const displayStatus = isSplit ? 'Split Decision' : (a.evalStatus || s1 || s2 || 'Belum Dinilai');
+
+        const statusBadge = isSplit ? 'bg-purple-100 text-purple-700'
+          : displayStatus === 'Direkomendasikan' ? 'badge-ok'
+          : displayStatus === 'Dipertimbangkan' ? 'badge-warn'
+          : displayStatus === 'Ditolak' ? 'bg-red-100 text-red-700'
           : 'badge-info';
         const interviewers = [a.int1, a.int2].filter(Boolean).join(', ') || '-';
         return `
           <button onclick="openDosenModal(${a.id})" class="text-left bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:border-ugm-navy hover:shadow-md transition flex flex-col justify-between gap-4">
             <div>
               <div class="flex items-start justify-between gap-2 mb-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusBadge}">${a.evalStatus || 'Belum Dinilai'}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusBadge}">${displayStatus}</span>
                 ${a.evalScore ? `<span class="text-xs font-bold text-ugm-navy">Skor: ${a.evalScore}</span>` : ''}
               </div>
               <h3 class="font-bold text-ugm-navy leading-snug">${a.nama}</h3>
