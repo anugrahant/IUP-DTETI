@@ -1040,9 +1040,10 @@
       grid.innerHTML = filtered.map(a => {
         const hasEng = a.engType && a.engType !== 'Belum punya';
         const statusBadge = a.evalStatus === 'Direkomendasikan' ? 'badge-ok'
-  : a.evalStatus === 'Dipertimbangkan' ? 'badge-warn'
-  : a.evalStatus === 'Ditolak' ? 'bg-red-100 text-red-700'
-  : 'badge-info';
+          : a.evalStatus === 'Dipertimbangkan' ? 'badge-warn'
+          : a.evalStatus === 'Ditolak' ? 'bg-red-100 text-red-700'
+          : 'badge-info';
+        const interviewers = [a.int1, a.int2].filter(Boolean).join(', ') || '-';
         return `
           <button onclick="openDosenModal(${a.id})" class="text-left bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:border-ugm-navy hover:shadow-md transition flex flex-col justify-between gap-4">
             <div>
@@ -1057,6 +1058,7 @@
               <div class="flex justify-between"><span class="text-slate-500">Prodi 1</span><span class="font-semibold text-slate-700">${a.prodi1}</span></div>
               <div class="flex justify-between"><span class="text-slate-500">B. Inggris</span><span class="font-semibold ${hasEng ? 'text-emerald-700' : 'text-amber-700'}">${a.engType} ${a.engScore !== '-' ? `(${a.engScore})` : ''}</span></div>
               <div class="flex justify-between"><span class="text-slate-500">UTBK</span><span class="font-semibold text-slate-700">${a.utbk || '-'}</span></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Interviewer</span><span class="font-semibold text-slate-700 text-right">${interviewers}</span></div>
             </div>
           </button>
         `;
