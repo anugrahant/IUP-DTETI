@@ -1177,11 +1177,18 @@
       lucide.createIcons();
     }
 
-    async function saveDosenEvaluation(e) {
+   async function saveDosenEvaluation(e) {
       e.preventDefault();
       const id = Number(document.getElementById('evalId').value);
       const a = applicants.find(x => x.id === id);
       if (!a) return;
+
+      const rubricData = {};
+      RUBRIC_CRITERIA.forEach(c => {
+        const el = document.getElementById('rubric_' + c.key);
+        if (el && el.value) rubricData[c.key] = el.value;
+      });
+
       const payload = {
         action: 'saveEval',
         token: getAnyToken('dosen'),
@@ -1189,8 +1196,10 @@
         evalScore: document.getElementById('evalScore').value,
         evalStatus: document.getElementById('evalStatus').value,
         evalProdi2Rec: document.getElementById('evalProdi2Rec').value,
-        evalNotes: document.getElementById('evalNotes').value
+        evalNotes: document.getElementById('evalNotes').value,
+        evalRubric: JSON.stringify(rubricData)
       };
+
       const btn = document.getElementById('saveEvalBtn');
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
@@ -1209,6 +1218,7 @@
         a.evalStatus = payload.evalStatus;
         a.evalProdi2Rec = payload.evalProdi2Rec;
         a.evalNotes = payload.evalNotes;
+        a.evalRubric = payload.evalRubric;
         closeModal('dosenModal');
         renderDosenCards();
         showToast(`Penilaian untuk ${a.nama} tersimpan ke Google Sheets!`);
