@@ -1056,7 +1056,28 @@
       renderDosenCards();
     }
 
-    grid.innerHTML = filtered.map(a => {
+    function renderDosenCards() {
+      const q = document.getElementById('dosenSearch').value.toLowerCase();
+      const prodi = document.getElementById('dosenProdiFilter').value;
+      const sortMode = document.getElementById('dosenSort').value;
+
+      const filtered = sortApplicants(applicants.filter(a => {
+        const matchQ = !q || a.nama.toLowerCase().includes(q) || a.sma.toLowerCase().includes(q);
+        const matchP = prodi === 'ALL' || a.prodi1 === prodi;
+        return matchQ && matchP;
+      }), sortMode);
+
+      document.getElementById('dosenResultCount').textContent = `Menampilkan ${filtered.length} dari ${applicants.length} pelamar`;
+      const hasFilter = q || prodi !== 'ALL' || sortMode !== 'DEFAULT';
+      document.getElementById('dosenResetBtn').classList.toggle('hidden', !hasFilter);
+
+      const grid = document.getElementById('dosenCardsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">Belum ada data pelamar yang ditampilkan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(a => {
         const hasEng = a.engType && a.engType !== 'Belum punya';
         const s1 = String(a.evalStatus1 || a.status1 || '').trim();
         const s2 = String(a.evalStatus2 || a.status2 || '').trim();
@@ -1091,7 +1112,6 @@
       }).join('');
       lucide.createIcons();
     }
-
     const RUBRIC_CRITERIA = [
       {
         key: 'motivasi',
