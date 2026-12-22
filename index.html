@@ -595,13 +595,14 @@
         <button type="button" onclick="closeModal('loginModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="submitRoleLogin(event)" class="space-y-4">
-        <input type="hidden" id="loginTargetRole" />
-        <div class="space-y-1">
-          <label class="block text-xs font-semibold uppercase text-slate-600">URL Google Apps Script (/exec)</label>
-          <input id="loginGsheetUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
-          <p class="text-[11px] text-slate-400">Otomatis tersimpan di browser Anda untuk login berikutnya.</p>
-        </div>
+  <input type="hidden" id="loginTargetRole" />
+  <div class="space-y-1" style="display: none;">
+    <label class="block text-xs font-semibold uppercase text-slate-600">URL Google Apps Script (/exec)</label>
+    <input id="loginGsheetUrl" type="url" value="https://script.google.com/macros/s/GANTI_DENGAN_URL_LENGKAP_ANDA/exec"
+      placeholder="https://script.google.com/macros/s/.../exec"
+      class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
+    <p class="text-[11px] text-slate-400">Otomatis tersimpan di browser Anda untuk login berikutnya.</p>
+  </div>
         <div>
           <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Password / PIN</label>
           <input id="loginPasswordInput" type="password" required placeholder="Masukkan password..."
