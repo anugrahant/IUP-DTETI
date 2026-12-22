@@ -72,7 +72,6 @@
 
     <!-- ==================== VIEW 1: PELAMAR ==================== -->
     <section id="view-pelamar" class="fade-in space-y-6">
-      <!-- Sub-nav Pelamar -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 class="text-xl font-bold text-ugm-navy">Portal Pelamar IUP DTETI</h2>
@@ -301,8 +300,8 @@
 
           <div class="flex items-center justify-end gap-3 pt-2">
             <button type="reset" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Reset Form</button>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue transition flex items-center gap-2 shadow-sm">
-              <i data-lucide="send" class="w-4 h-4"></i> Kirim Pendaftaran
+            <button type="submit" id="submitFormBtn" class="px-6 py-2.5 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue transition flex items-center gap-2 shadow-sm">
+              <i data-lucide="send" class="w-4 h-4"></i> <span>Kirim Pendaftaran</span>
             </button>
           </div>
         </form>
@@ -318,17 +317,14 @@
           <form onsubmit="lookupApplicantStatus(event)" class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="statusLookupInput" type="text" required placeholder="Contoh: alifaraniathayas@gmail.com atau 081329789006"
+              <input id="statusLookupInput" type="text" required placeholder="Contoh: nama@email.com atau 081234567890"
                 class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
             </div>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue transition flex items-center justify-center gap-2 shrink-0">
-              <i data-lucide="arrow-right" class="w-4 h-4"></i> Cek Status
+            <button type="submit" id="lookupBtn" class="px-5 py-2.5 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue transition flex items-center justify-center gap-2 shrink-0">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i> <span>Cek Status</span>
             </button>
           </form>
           <p id="statusLookupError" class="hidden text-xs font-medium text-red-600"></p>
-          <div class="text-[11px] text-slate-400 pt-1">
-            <em>Demo cepat:</em> coba masukkan <code>alifaraniathayas@gmail.com</code> atau <code>hilalamriadi@gmail.com</code>.
-          </div>
         </div>
         <div id="applicantStatusCard"></div>
       </div>
@@ -337,12 +333,14 @@
     <!-- ==================== VIEW 2: DOSEN / INTERVIEWER ==================== -->
     <section id="view-dosen" class="hidden fade-in space-y-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
-        <div>
-          <h2 class="text-xl font-bold text-ugm-navy">Panel Review & Penilaian Dosen</h2>
-          <p class="text-sm text-slate-500">Klik kartu pelamar untuk membuka berkas lengkap dan mengisi skor wawancara.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-ugm-navy">Panel Review & Penilaian Dosen</h2>
+            <p class="text-sm text-slate-500">Klik kartu pelamar untuk membuka berkas lengkap dan mengisi skor wawancara.</p>
+          </div>
+          <button onclick="logoutRole('dosen')" class="self-start sm:self-auto px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-100">Logout</button>
         </div>
 
-        <!-- Clean Filter Bar -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-4 border-t border-slate-100 items-end">
           <div class="md:col-span-4">
             <label for="dosenSearch" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pencarian</label>
@@ -358,15 +356,15 @@
             <select id="dosenProdiFilter" onchange="renderDosenCards()"
               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none">
               <option value="ALL">Semua Program Studi</option>
-                  <option value="Biomedical Engineering">Biomedical Engineering</option>
-                  <option value="Chemical Engineering">Chemical Engineering</option>
-                  <option value="Civil Engineering">Civil Engineering</option>
-                  <option value="Geodetic Engineering">Geodetic Engineering</option>
-                  <option value="Geological Engineering">Geological Engineering</option>
-                  <option value="Industrial Engineering">Industrial Engineering</option>
-                  <option value="Information Engineering">Information Engineering</option>
-                  <option value="Mechanical Engineering">Mechanical Engineering</option>
-                  <option value="Urban and Regional Planning">Urban and Regional Planning</option>
+              <option value="Biomedical Engineering">Biomedical Engineering</option>
+              <option value="Chemical Engineering">Chemical Engineering</option>
+              <option value="Civil Engineering">Civil Engineering</option>
+              <option value="Geodetic Engineering">Geodetic Engineering</option>
+              <option value="Geological Engineering">Geological Engineering</option>
+              <option value="Industrial Engineering">Industrial Engineering</option>
+              <option value="Information Engineering">Information Engineering</option>
+              <option value="Mechanical Engineering">Mechanical Engineering</option>
+              <option value="Urban and Regional Planning">Urban and Regional Planning</option>
             </select>
           </div>
 
@@ -409,6 +407,9 @@
           <button onclick="openGsheetModal()" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition flex items-center gap-1.5">
             <i data-lucide="sheet" class="w-4 h-4"></i> Koneksi G-Sheet
           </button>
+          <button onclick="syncAllFromGas('admin', true)" class="px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50 text-ugm-blue text-xs font-semibold hover:bg-blue-100 transition flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh Data
+          </button>
           <label class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="upload" class="w-4 h-4"></i> Impor Excel
             <input type="file" accept=".xlsx,.xls,.csv" onchange="importExcel(event)" class="hidden" />
@@ -416,9 +417,7 @@
           <button onclick="exportCsv()" class="px-3.5 py-2 rounded-xl bg-ugm-navy text-white text-xs font-semibold hover:bg-ugm-blue transition flex items-center gap-1.5">
             <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
           </button>
-          <button id="deleteAllBtn" onclick="confirmDeleteAll(this)" class="px-3.5 py-2 rounded-xl border border-red-300 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition flex items-center gap-1.5">
-            <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Semua
-          </button>
+          <button onclick="logoutRole('admin')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-100">Logout</button>
         </div>
       </div>
 
@@ -501,7 +500,6 @@
               <option value="Tidak diusulkan ke Prodi Pilihan 2">Tidak diusulkan ke Prodi Pilihan 2</option>
               <option value="Tidak ada Prodi Pilihan 2">Tidak ada Prodi Pilihan 2</option>
             </select>
-            <p class="text-[11px] text-slate-500 mt-1">Jika tidak diterima di Prodi Pilihan 1, apakah dapat diusulkan ke Prodi Pilihan 2?</p>
           </div>
         </div>
 
@@ -510,12 +508,9 @@
           <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Catatan Pewawancara</label>
           <textarea id="evalNotes" rows="2" placeholder="Motivasi, kesiapan akademik, komunikasi bahasa Inggris..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></textarea>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button type="button" id="resetEvalBtn" onclick="confirmResetDosenEval(this)" class="px-4 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-semibold hover:bg-red-100 transition">Hapus Penilaian</button>
-          <div class="flex gap-2">
-            <button type="button" onclick="closeModal('dosenModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 bg-white">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue">Simpan Penilaian</button>
-          </div>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('dosenModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 bg-white">Batal</button>
+          <button type="submit" id="saveEvalBtn" class="px-5 py-2 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue">Simpan Penilaian</button>
         </div>
       </form>
     </div>
@@ -561,7 +556,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('adminModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue">Simpan Perubahan</button>
+          <button type="submit" id="saveAdminBtn" class="px-5 py-2 rounded-xl bg-ugm-navy text-white text-sm font-semibold hover:bg-ugm-blue">Simpan Perubahan</button>
         </div>
       </form>
     </div>
@@ -574,7 +569,7 @@
         <h3 class="text-lg font-bold text-ugm-navy flex items-center gap-2"><i data-lucide="sheet" class="w-5 h-5 text-emerald-600"></i> Koneksi Google Apps Script API</h3>
         <button onclick="closeModal('gsheetModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <p class="text-sm text-slate-600">Tempelkan URL Web App Google Apps Script (berakhiran <code>/exec</code>) agar portal ini membaca & menyimpan data langsung ke Google Sheets Anda saat di-host di GitHub Pages.</p>
+      <p class="text-sm text-slate-600">Tempelkan URL Web App Google Apps Script (berakhiran <code>/exec</code>) agar portal ini membaca & menyimpan data langsung ke Google Sheets Anda.</p>
       <div>
         <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">URL API (/exec)</label>
         <input id="gsheetUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
@@ -586,7 +581,7 @@
     </div>
   </div>
 
-    <!-- MODAL: LOGIN DOSEN / ADMIN (VALIDASI LEWAT GOOGLE APPS SCRIPT) -->
+  <!-- MODAL: LOGIN DOSEN / ADMIN -->
   <div id="loginModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
@@ -594,13 +589,13 @@
           <h3 id="loginModalTitle" class="text-lg font-bold text-ugm-navy flex items-center gap-2">
             <i data-lucide="lock" class="w-5 h-5 text-ugm-navy"></i> Login Akses Terbatas
           </h3>
-          <p id="loginModalSub" class="text-xs text-slate-500 mt-0.5">Masukkan Password/PIN yang telah diatur di Google Apps Script.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Password divalidasi langsung oleh server Google Apps Script.</p>
         </div>
         <button type="button" onclick="closeModal('loginModal')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="submitRoleLogin(event)" class="space-y-4">
         <input type="hidden" id="loginTargetRole" />
-        <div id="loginUrlWrapper" class="space-y-1">
+        <div class="space-y-1">
           <label class="block text-xs font-semibold uppercase text-slate-600">URL Google Apps Script (/exec)</label>
           <input id="loginGsheetUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
             class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-ugm-navy/20 focus:border-ugm-navy outline-none" />
@@ -626,39 +621,33 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 bg-ugm-navy text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium z-50 flex items-center gap-2"></div>
 
   <script>
-    const INITIAL_DATA = [
-      { id: 1, nama: "Afiq Ridhwan Hanif Abdul Aziz", email: "afiqphotograph@gmail.com", wa: "089527554192", sma: "SMA BIAS Yogyakarta", prodi1: "Information Engineering", prodi2: "Information Engineering", engType: "Belum punya", engScore: "-", utbk: "595.98", sat: "-", verif: "Menunggu Verifikasi", jadwal: "", int1: "", int2: "", zoom: "", evalScore: "", evalStatus: "", evalNotes: "", prestasi: "Juara 2 GYIIF 2026; Juara 3 Taekwondo se-Indonesia 2026", skills: "C++", linkCv: "https://drive.google.com/open?id=19JTD1SPWyTPoHj4YCP2LYe54HWWX5ByL", linkMotlet: "https://drive.google.com/open?id=1XnG1QLhOAB24e8UtZJiUo-BIEsDqxvS4", linkEng: "https://drive.google.com/open?id=16xdviJ_-8TOh_ColXCR2Me_luQZyc-W2", linkRapor: "https://drive.google.com/open?id=1H0on-IJeOcPGlNoHLRCqpqU2ZOPBcx5d" },
-      { id: 2, nama: "Alifarani Athaya Syifa", email: "alifaraniathayas@gmail.com", wa: "081329789006", sma: "SMA N 8 Yogyakarta", prodi1: "Biomedical Engineering", prodi2: "-", engType: "ITP TOEFL", engScore: "570", utbk: "694", sat: "-", verif: "Terverifikasi", jadwal: "10 Juni 2026, 09.00 WIB", int1: "Dr. Eng. Budi", int2: "Prof. Sari", zoom: "https://zoom.us", evalScore: "88", evalStatus: "Direkomendasikan", evalNotes: "Sangat baik, prestasi riset menonjol.", prestasi: "Medali Perak ISCF 2024; Juara 3 LPB DIY 2024", skills: "-", linkCv: "https://drive.google.com/open?id=131AAvbZ-vtSbbiBxHbPQOTjptN9jd6XE", linkMotlet: "https://drive.google.com/open?id=15bq1L_OD8sJbZIUXJnFTlVSjJRKrQcSC", linkEng: "https://drive.google.com/open?id=1fbqqQ9-xv4zutiVwkN4iEeUWXRRWeEi2", linkRapor: "https://drive.google.com/open?id=1kySOQaJiVDNWaGsiUUhMsRG6K_4HWGz8" },
-      { id: 3, nama: "Ammareza Muntazar", email: "muntazarammareza@gmail.com", wa: "087785477188", sma: "SMA Islam Al-Azhar 1 Jakarta", prodi1: "Information Engineering", prodi2: "Industrial Engineering", engType: "IELTS", engScore: "6.0", utbk: "621.76", sat: "-", verif: "Menunggu Verifikasi", jadwal: "", int1: "", int2: "", zoom: "", evalScore: "", evalStatus: "", evalNotes: "", prestasi: "-", skills: "-", linkCv: "https://drive.google.com/open?id=1lzBd0yrJWFnjl9J2VFs485isfAlgRA2w", linkMotlet: "https://drive.google.com/open?id=1SDBHexHRXmUutsFfmsS4liOrSuSoHSFY", linkEng: "https://drive.google.com/open?id=1dzK33oep8YLz_Af2N7KPS3e4cZa3JM1h", linkRapor: "https://drive.google.com/open?id=1e1LXgofPcY0guUVZ7YzVxTPwU__gzt4M" },
-      { id: 4, nama: "Aviceena Hilal Amriadi", email: "hilalamriadi@gmail.com", wa: "081275369326", sma: "SMA Muhammadiyah 1 Yogyakarta", prodi1: "Information Engineering", prodi2: "Mechanical Engineering", engType: "ITP TOEFL", engScore: "570", utbk: "648", sat: "533 (GMST Reguler)", verif: "Terverifikasi", jadwal: "10 Juni 2026, 10.00 WIB", int1: "", int2: "", zoom: "", evalScore: "", evalStatus: "", evalNotes: "", prestasi: "Juara 3 Speech Competition UAD 2024; Bronze Kangaroo Math 2025", skills: "HTML in VSCode", linkCv: "https://drive.google.com/open?id=14etzJGZzJaJUrrCMRrIsopWxPuncaaEj", linkMotlet: "https://drive.google.com/open?id=1_RjVKUE0iv267RhqfLkEe1SuFHLMoShT", linkEng: "https://drive.google.com/open?id=1tmfZbprAUItLC50xmovkHHwsDddqYgVg", linkRapor: "https://drive.google.com/open?id=1Jf0h6E8I0lPymnPgHuhk-C6hvTRTOFOk" },
-      { id: 5, nama: "Clemens Maris Arrow", email: "clemens.arrow@gmail.com", wa: "085773610010", sma: "SMA Kolese De Britto Yogyakarta", prodi1: "Biomedical Engineering", prodi2: "Mechanical Engineering", engType: "AcEPT UGM", engScore: "302", utbk: "590", sat: "-", verif: "Menunggu Verifikasi", jadwal: "", int1: "", int2: "", zoom: "", evalScore: "", evalStatus: "", evalNotes: "", prestasi: "-", skills: "-", linkCv: "https://drive.google.com/open?id=1-RMWMAz450cE_CF9UhaQA4tHUqRCOGkl", linkMotlet: "https://drive.google.com/open?id=1BBpJ2HbAZnFeRpllUGAxBImvdTiEERzJ", linkEng: "https://drive.google.com/open?id=1xfduWT18JA2WfD9T1YeM_TsEJNzegAsw", linkRapor: "https://drive.google.com/open?id=1PIfN_xow1Ocv0moT5RC7e-PyZDVofHmP" }
-    ];
+    // Tempelkan URL Web App Google Apps Script (.../exec) Anda di bawah ini agar otomatis aktif untuk semua pengunjung:
+    const DEFAULT_GSHEET_URL = '';
 
-    let applicants = JSON.parse(localStorage.getItem('iup_dteti_applicants')) || INITIAL_DATA;
-
-    function persist() {
-      localStorage.setItem('iup_dteti_applicants', JSON.stringify(applicants));
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.innerHTML = `<span>${msg}</span>`;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3000);
-    }
+    let applicants = [];
 
     function getGsheetUrl() {
-      return (localStorage.getItem('iup_dteti_gsheet_url') || '').trim();
+      return (localStorage.getItem('iup_dteti_gsheet_url') || DEFAULT_GSHEET_URL).trim();
     }
 
     function getAuthToken(role) {
       return sessionStorage.getItem('iup_dteti_token_' + role) || '';
     }
 
+    function getAnyToken(role) {
+      return getAuthToken(role) || (role === 'dosen' ? getAuthToken('admin') : '');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerHTML = `<span>${msg}</span>`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
     function switchRole(role, bypassAuth = false) {
       if ((role === 'dosen' || role === 'admin') && !bypassAuth) {
-        const token = getAuthToken(role) || (role === 'dosen' ? getAuthToken('admin') : '');
-        if (!token) {
+        if (!getAnyToken(role)) {
           openLoginModal(role);
           return;
         }
@@ -681,6 +670,14 @@
         syncAllFromGas(role);
       }
       lucide.createIcons();
+    }
+
+    function logoutRole(role) {
+      sessionStorage.removeItem('iup_dteti_token_' + role);
+      if (role === 'admin') sessionStorage.removeItem('iup_dteti_token_dosen');
+      applicants = [];
+      showToast('Anda telah logout.');
+      switchRole('pelamar', true);
     }
 
     function openLoginModal(role) {
@@ -739,9 +736,9 @@
       }
     }
 
-    async function syncAllFromGas(role) {
+    async function syncAllFromGas(role, notify = false) {
       const url = getGsheetUrl();
-      const token = getAuthToken(role) || (role === 'dosen' ? getAuthToken('admin') : '');
+      const token = getAnyToken(role);
       if (!url || !token) return;
       try {
         const res = await fetch(url, {
@@ -752,16 +749,16 @@
         const json = await res.json();
         if (json.ok && Array.isArray(json.data)) {
           applicants = json.data;
-          persist();
           if (role === 'dosen') renderDosenCards();
           if (role === 'admin') renderAdminAll();
+          if (notify) showToast(`Data disinkronkan (${applicants.length} pelamar).`);
         } else if (json.unauthorized) {
           sessionStorage.removeItem('iup_dteti_token_' + role);
           showToast('Sesi login habis, silakan login ulang.');
           switchRole('pelamar', true);
         }
       } catch (ex) {
-        // Biarkan data lokal tampil jika sedang offline
+        if (notify) showToast('Gagal menyinkronkan data dari Google Sheets.');
       }
     }
 
@@ -775,7 +772,6 @@
       document.getElementById('tab-pelamar-status').className = !isForm
         ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-ugm-navy shadow-sm transition'
         : 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-ugm-navy transition';
-      
     }
 
     function validateEnglishScore() {
@@ -818,11 +814,16 @@
       }
     }
 
-    function submitApplicantForm(e) {
+    async function submitApplicantForm(e) {
       e.preventDefault();
+      const url = getGsheetUrl();
+      if (!url) {
+        showToast('URL Google Apps Script belum diatur oleh Admin.');
+        return;
+      }
+      const btn = document.getElementById('submitFormBtn');
       const fd = new FormData(e.target);
       const newApp = {
-        id: Date.now(),
         nama: fd.get('nama'),
         email: fd.get('email'),
         wa: fd.get('wa'),
@@ -843,34 +844,76 @@
         jadwal: '', int1: '', int2: '', zoom: '',
         evalScore: '', evalStatus: '', evalNotes: ''
       };
-      applicants.unshift(newApp);
-      persist();
-      e.target.reset();
-      document.getElementById('engFeedback').classList.add('hidden');
-      document.getElementById('satFeedback').classList.add('hidden');
-      showToast('Pendaftaran berhasil dikirim dan masuk ke Panel Admin & Dosen!');
-      document.getElementById('statusLookupInput').value = newApp.email;
-      switchPelamarTab('status');
-      renderApplicantStatusByObj(newApp);
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>Mengirim...</span>';
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'submit', data: newApp })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast('Gagal menyimpan ke Google Sheets: ' + (json.error || 'Error'));
+          return;
+        }
+        newApp.id = json.id;
+        e.target.reset();
+        document.getElementById('engFeedback').classList.add('hidden');
+        document.getElementById('satFeedback').classList.add('hidden');
+        showToast('Pendaftaran berhasil dikirim dan tersimpan ke Google Sheets!');
+        document.getElementById('statusLookupInput').value = newApp.email;
+        switchPelamarTab('status');
+        renderApplicantStatusByObj(newApp);
+      } catch (ex) {
+        showToast('Gagal terhubung ke Google Sheets. Periksa URL Web App (/exec).');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i> <span>Kirim Pendaftaran</span>';
+        lucide.createIcons();
+      }
     }
 
-    function lookupApplicantStatus(e) {
+    async function lookupApplicantStatus(e) {
       e.preventDefault();
-      const q = document.getElementById('statusLookupInput').value.trim().toLowerCase();
-      const qDigits = q.replace(/\D/g, '');
+      const q = document.getElementById('statusLookupInput').value.trim();
       const err = document.getElementById('statusLookupError');
-      const a = applicants.find(x =>
-        (x.email && x.email.toLowerCase() === q) ||
-        (qDigits.length >= 8 && String(x.wa || '').replace(/\D/g, '') === qDigits)
-      );
-      if (!a) {
-        err.textContent = 'Data tidak ditemukan. Pastikan Email atau Nomor WhatsApp sesuai dengan saat pendaftaran.';
+      const btn = document.getElementById('lookupBtn');
+      const url = getGsheetUrl();
+
+      err.classList.add('hidden');
+      document.getElementById('applicantStatusCard').innerHTML = '';
+
+      if (!url) {
+        err.textContent = 'URL Google Apps Script belum diatur oleh Admin.';
         err.classList.remove('hidden');
-        document.getElementById('applicantStatusCard').innerHTML = '';
         return;
       }
-      err.classList.add('hidden');
-      renderApplicantStatusByObj(a);
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>Mencari...</span>';
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'checkStatus', query: q })
+        });
+        const json = await res.json();
+        if (!json.ok || !json.applicant) {
+          err.textContent = json.error || 'Data tidak ditemukan. Pastikan Email atau Nomor WhatsApp sesuai.';
+          err.classList.remove('hidden');
+          return;
+        }
+        renderApplicantStatusByObj(json.applicant);
+      } catch (ex) {
+        err.textContent = 'Gagal terhubung ke server Google Sheets.';
+        err.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="arrow-right" class="w-4 h-4"></i> <span>Cek Status</span>';
+        lucide.createIcons();
+      }
     }
 
     function renderApplicantStatusByObj(a) {
@@ -981,7 +1024,7 @@
 
       const grid = document.getElementById('dosenCardsGrid');
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">Tidak ada pelamar yang sesuai filter.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">Belum ada data pelamar yang ditampilkan.</div>`;
         return;
       }
 
@@ -1055,22 +1098,18 @@
         title: '5. Proyeksi Kemampuan Menyelesaikan Studi',
         levels: [
           'Level 1 (Rendah): Belum memiliki strategi belajar yang jelas, manajemen waktu kurang baik, serta kesulitan mengidentifikasi dan menyelesaikan konflik atau hambatan selama studi.',
-          'Level 2 (Cukup): Memiliki strategi belajar dan pengaturan waktu pada tingkat dasar, namun penerapannya belum konsisten. Kemampuan menghadapi konflik atau tekanan akademik masih memerlukan pendampingan.',
-          'Level 3 (Baik): Menunjukkan strategi belajar yang terstruktur, mampu mengatur waktu dengan cukup baik antara akademik dan tanggung jawab lain, serta dapat mengelola konflik atau hambatan studi secara adaptif.',
-          'Level 4 (Sangat Baik): Menunjukkan strategi belajar yang efektif dan mandiri, manajemen waktu yang sangat baik dan konsisten, serta kemampuan matang dalam mengelola konflik, tekanan, dan tantangan akademik maupun personal sehingga mendukung penyelesaian studi secara optimal dan tepat waktu.'
+          'Level 2 (Cukup): Memiliki strategi belajar dan pengaturan waktu pada tingkat dasar, namun penerapannya belum konsisten.',
+          'Level 3 (Baik): Menunjukkan strategi belajar yang terstruktur, mampu mengatur waktu dengan cukup baik.',
+          'Level 4 (Sangat Baik): Menunjukkan strategi belajar yang efektif dan mandiri, manajemen waktu sangat baik dan konsisten.'
         ]
       }
     ];
 
     function updateRubricTotal() {
-      let sum = 0;
-      let count = 0;
+      let sum = 0, count = 0;
       RUBRIC_CRITERIA.forEach(c => {
         const el = document.getElementById('rubric_' + c.key);
-        if (el && el.value) {
-          sum += Number(el.value);
-          count++;
-        }
+        if (el && el.value) { sum += Number(el.value); count++; }
       });
       const score100 = Math.round((sum / 20) * 100);
       document.getElementById('evalScore').value = count > 0 ? score100 : '';
@@ -1088,13 +1127,12 @@
       document.getElementById('evalProdi2Rec').value = a.evalProdi2Rec || (a.prodi2 && a.prodi2 !== '-' ? 'Ya, dapat diusulkan ke Prodi Pilihan 2' : 'Tidak ada Prodi Pilihan 2');
       document.getElementById('evalNotes').value = a.evalNotes || '';
 
-      const saved = a.evalRubric || {};
       document.getElementById('rubricFields').innerHTML = RUBRIC_CRITERIA.map(c => `
         <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
           <label for="rubric_${c.key}" class="block text-xs font-bold text-ugm-navy">${c.title} *</label>
           <select id="rubric_${c.key}" required onchange="updateRubricTotal()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white leading-relaxed">
             <option value="">-- Pilih Level (1–4) --</option>
-            ${c.levels.map((desc, idx) => `<option value="${idx + 1}" ${Number(saved[c.key]) === idx + 1 ? 'selected' : ''}>${desc}</option>`).join('')}
+            ${c.levels.map((desc, idx) => `<option value="${idx + 1}">${desc}</option>`).join('')}
           </select>
         </div>
       `).join('');
@@ -1122,24 +1160,47 @@
       lucide.createIcons();
     }
 
-    function saveDosenEvaluation(e) {
+    async function saveDosenEvaluation(e) {
       e.preventDefault();
       const id = Number(document.getElementById('evalId').value);
       const a = applicants.find(x => x.id === id);
       if (!a) return;
-      const rubric = {};
-      RUBRIC_CRITERIA.forEach(c => {
-        rubric[c.key] = Number(document.getElementById('rubric_' + c.key).value);
-      });
-      a.evalRubric = rubric;
-      a.evalScore = document.getElementById('evalScore').value;
-      a.evalStatus = document.getElementById('evalStatus').value;
-      a.evalProdi2Rec = document.getElementById('evalProdi2Rec').value;
-      a.evalNotes = document.getElementById('evalNotes').value;
-      persist();
-      closeModal('dosenModal');
-      renderDosenCards();
-      showToast(`Penilaian untuk ${a.nama} berhasil disimpan!`);
+      const payload = {
+        action: 'saveEval',
+        token: getAnyToken('dosen'),
+        id,
+        evalScore: document.getElementById('evalScore').value,
+        evalStatus: document.getElementById('evalStatus').value,
+        evalProdi2Rec: document.getElementById('evalProdi2Rec').value,
+        evalNotes: document.getElementById('evalNotes').value
+      };
+      const btn = document.getElementById('saveEvalBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const res = await fetch(getGsheetUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast('Gagal menyimpan: ' + (json.error || 'Error'));
+          return;
+        }
+        a.evalScore = payload.evalScore;
+        a.evalStatus = payload.evalStatus;
+        a.evalProdi2Rec = payload.evalProdi2Rec;
+        a.evalNotes = payload.evalNotes;
+        closeModal('dosenModal');
+        renderDosenCards();
+        showToast(`Penilaian untuk ${a.nama} tersimpan ke Google Sheets!`);
+      } catch (ex) {
+        showToast('Gagal terhubung ke Google Sheets.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Penilaian';
+      }
     }
 
     function renderAdminAll() {
@@ -1210,20 +1271,83 @@
       document.getElementById('adminModal').classList.remove('hidden');
     }
 
-    function saveAdminEdit(e) {
+    async function saveAdminEdit(e) {
       e.preventDefault();
       const id = Number(document.getElementById('editAdminId').value);
       const a = applicants.find(x => x.id === id);
       if (!a) return;
-      a.verif = document.getElementById('editVerif').value;
-      a.jadwal = document.getElementById('editJadwal').value;
-      a.int1 = document.getElementById('editInt1').value;
-      a.int2 = document.getElementById('editInt2').value;
-      a.zoom = document.getElementById('editZoom').value;
-      persist();
-      closeModal('adminModal');
-      renderAdminAll();
-      showToast(`Data ${a.nama} berhasil diperbarui!`);
+      const payload = {
+        action: 'saveAdmin',
+        token: getAuthToken('admin'),
+        id,
+        verif: document.getElementById('editVerif').value,
+        jadwal: document.getElementById('editJadwal').value,
+        int1: document.getElementById('editInt1').value,
+        int2: document.getElementById('editInt2').value,
+        zoom: document.getElementById('editZoom').value
+      };
+      const btn = document.getElementById('saveAdminBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const res = await fetch(getGsheetUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast('Gagal menyimpan: ' + (json.error || 'Error'));
+          return;
+        }
+        a.verif = payload.verif;
+        a.jadwal = payload.jadwal;
+        a.int1 = payload.int1;
+        a.int2 = payload.int2;
+        a.zoom = payload.zoom;
+        closeModal('adminModal');
+        renderAdminAll();
+        showToast(`Data ${a.nama} berhasil diperbarui di Google Sheets!`);
+      } catch (ex) {
+        showToast('Gagal terhubung ke Google Sheets.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Perubahan';
+      }
+    }
+
+    const rowDeleteTimers = {};
+    async function confirmDeleteApplicant(id, btn) {
+      if (!btn.dataset.armed) {
+        btn.dataset.armed = 'true';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition shadow-sm';
+        btn.textContent = 'Yakin?';
+        rowDeleteTimers[id] = setTimeout(() => {
+          if (btn && btn.dataset) delete btn.dataset.armed;
+          btn.className = 'px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 text-xs font-semibold transition';
+          btn.textContent = 'Hapus';
+        }, 4000);
+        return;
+      }
+      clearTimeout(rowDeleteTimers[id]);
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const res = await fetch(getGsheetUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteRow', token: getAuthToken('admin'), id })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast('Gagal menghapus: ' + (json.error || 'Error'));
+          return;
+        }
+        showToast('Baris berhasil dihapus dari Google Sheets.');
+        await syncAllFromGas('admin');
+      } catch (ex) {
+        showToast('Gagal terhubung ke Google Sheets.');
+      }
     }
 
     function importExcel(event) {
@@ -1237,7 +1361,7 @@
         const rows = XLSX.utils.sheet_to_json(ws);
         if (!rows.length) { showToast('File Excel kosong.'); return; }
         applicants = rows.map((r, idx) => ({
-          id: Date.now() + idx,
+          id: idx + 2,
           nama: r['Nama Lengkap Pelamar'] || r['nama'] || `Pelamar ${idx + 1}`,
           email: r['Email Address'] || r['email'] || '-',
           wa: String(r['No. WA'] || r['wa'] || '-'),
@@ -1254,16 +1378,15 @@
           linkMotlet: r['Dokumen Motivation Letter (yang diupload ke Admissions UGM)'] || '',
           linkEng: r['Sertifikat Bahasa Inggris  (yang diupload ke UM UGM)'] || '',
           linkRapor: r['Raport Semester 1 (yang diupload ke Admissions UGM)'] || '',
-          verif: 'Menunggu Verifikasi',
+          verif: r['verif'] || 'Menunggu Verifikasi',
           jadwal: r['JADWAL'] || '',
           int1: r['INTERVIEWER 1'] || '',
           int2: r['INTERVIEWER 2'] || '',
           zoom: r['TAUTAN ZOOM'] || '',
-          evalScore: '', evalStatus: r['HASIL INTERVIEW'] || '', evalNotes: ''
+          evalScore: r['evalScore'] || '', evalStatus: r['HASIL INTERVIEW'] || '', evalNotes: r['evalNotes'] || ''
         }));
-        persist();
         renderAdminAll();
-        showToast(`Berhasil mengimpor ${applicants.length} data pelamar!`);
+        showToast(`Preview ${applicants.length} data Excel dimuat (klik Refresh Data untuk kembali ke G-Sheet).`);
       };
       reader.readAsArrayBuffer(file);
     }
@@ -1276,7 +1399,7 @@
     }
 
     function openGsheetModal() {
-      document.getElementById('gsheetUrlInput').value = localStorage.getItem('iup_dteti_gsheet_url') || '';
+      document.getElementById('gsheetUrlInput').value = getGsheetUrl();
       document.getElementById('gsheetModal').classList.remove('hidden');
     }
 
@@ -1284,89 +1407,7 @@
       const url = document.getElementById('gsheetUrlInput').value.trim();
       localStorage.setItem('iup_dteti_gsheet_url', url);
       closeModal('gsheetModal');
-      showToast(url ? 'URL Google Apps Script disimpan!' : 'URL dihapus (menggunakan mode lokal).');
-    }
-
-    // 2-Click Delete Helpers
-    let deleteAllTimer = null;
-    function confirmDeleteAll(btn) {
-      if (!btn.dataset.armed) {
-        btn.dataset.armed = 'true';
-        btn.className = 'px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition flex items-center gap-1.5 shadow-sm';
-        btn.innerHTML = '<i data-lucide="alert-triangle" class="w-4 h-4"></i> Klik Lagi untuk Hapus!';
-        lucide.createIcons();
-        deleteAllTimer = setTimeout(() => {
-          delete btn.dataset.armed;
-          btn.className = 'px-3.5 py-2 rounded-xl border border-red-300 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition flex items-center gap-1.5';
-          btn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Semua';
-          lucide.createIcons();
-        }, 4000);
-        return;
-      }
-      clearTimeout(deleteAllTimer);
-      delete btn.dataset.armed;
-      applicants = [];
-      persist();
-      renderAdminAll();
-      renderDosenCards();
-      btn.className = 'px-3.5 py-2 rounded-xl border border-red-300 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition flex items-center gap-1.5';
-      btn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Semua';
-      lucide.createIcons();
-      showToast('Seluruh data pelamar berhasil dihapus.');
-    }
-
-    const rowDeleteTimers = {};
-    function confirmDeleteApplicant(id, btn) {
-      if (!btn.dataset.armed) {
-        btn.dataset.armed = 'true';
-        btn.className = 'px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition shadow-sm';
-        btn.textContent = 'Yakin?';
-        rowDeleteTimers[id] = setTimeout(() => {
-          if (btn && btn.dataset) delete btn.dataset.armed;
-          btn.className = 'px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 text-xs font-semibold transition';
-          btn.textContent = 'Hapus';
-        }, 4000);
-        return;
-      }
-      clearTimeout(rowDeleteTimers[id]);
-      const target = applicants.find(x => x.id === id);
-      applicants = applicants.filter(x => x.id !== id);
-      persist();
-      renderAdminAll();
-      renderDosenCards();
-      showToast(`Data ${target ? target.nama : 'pelamar'} berhasil dihapus.`);
-    }
-
-    let resetEvalTimer = null;
-    function confirmResetDosenEval(btn) {
-      if (!btn.dataset.armed) {
-        btn.dataset.armed = 'true';
-        btn.className = 'px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition shadow-sm';
-        btn.textContent = 'Klik Lagi untuk Hapus!';
-        resetEvalTimer = setTimeout(() => {
-          delete btn.dataset.armed;
-          btn.className = 'px-4 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-semibold hover:bg-red-100 transition';
-          btn.textContent = 'Hapus Penilaian';
-        }, 4000);
-        return;
-      }
-      clearTimeout(resetEvalTimer);
-      delete btn.dataset.armed;
-      const id = Number(document.getElementById('evalId').value);
-      const a = applicants.find(x => x.id === id);
-      if (a) {
-        delete a.evalRubric;
-        a.evalScore = '';
-        a.evalStatus = '';
-        a.evalProdi2Rec = '';
-        a.evalNotes = '';
-        persist();
-      }
-      btn.className = 'px-4 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-semibold hover:bg-red-100 transition';
-      btn.textContent = 'Hapus Penilaian';
-      closeModal('dosenModal');
-      renderDosenCards();
-      showToast('Penilaian wawancara berhasil dikosongkan.');
+      showToast(url ? 'URL Google Apps Script disimpan!' : 'URL dihapus.');
     }
 
     function closeModal(id) {
@@ -1378,5 +1419,3 @@
   </script>
 </body>
 </html>
-portal_seleksi_iup_dteti_ugm_2026-v10.html
-Menampilkan portal_seleksi_iup_dteti_ugm_2026-v10.html.
