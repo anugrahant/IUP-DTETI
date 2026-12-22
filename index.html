@@ -477,7 +477,7 @@
         <input type="hidden" id="evalId" />
         <div>
        <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Saya Mengisi Sebagai:</label>
-       <select id="evalSlot" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-semibold text-ugm-navy">
+       <select id="evalSlot" onchange="switchInterviewerSlot(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-semibold text-ugm-navy">
          <option value="1">Interviewer 1</option>
          <option value="2">Interviewer 2</option>
        </select>
