@@ -1530,6 +1530,9 @@
     }
 
     function closeModal(id) {
+      if (id === 'dosenModal') {
+        releaseInterviewerSlot(document.getElementById('evalId').value);
+      }
       document.getElementById(id).classList.add('hidden');
     }
 
