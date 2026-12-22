@@ -1254,6 +1254,20 @@
       }).catch(() => {});
     }
 
+    // Otomatis lepas kunci slot seketika (0 detik) saat tab di-refresh atau ditutup
+    window.addEventListener('beforeunload', function () {
+      const evalIdEl = document.getElementById('evalId');
+      const modalEl = document.getElementById('modalDosen');
+      if (evalIdEl && evalIdEl.value && modalEl && !modalEl.classList.contains('hidden')) {
+        const payload = JSON.stringify({
+          action: 'releaseSlot',
+          token: getAnyToken('dosen'),
+          id: Number(evalIdEl.value)
+        });
+        navigator.sendBeacon(getGsheetUrl(), new Blob([payload], { type: 'text/plain;charset=utf-8' }));
+      }
+    });
+
     async function openDosenModal(id) {
       const a = applicants.find(x => x.id === id);
       if (!a) return;
