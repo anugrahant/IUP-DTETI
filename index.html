@@ -1016,6 +1016,36 @@
       if (mode === 'EVAL_ASC') return arr.sort((a, b) => (num(a.evalScore) ?? Infinity) - (num(b.evalScore) ?? Infinity));
       if (mode === 'UTBK_DESC') return arr.sort((a, b) => (num(b.utbk) ?? -Infinity) - (num(a.utbk) ?? -Infinity));
       if (mode === 'UTBK_ASC') return arr.sort((a, b) => (num(a.utbk) ?? Infinity) - (num(b.utbk) ?? Infinity));
+      if (mode === 'STATUS_DITERIMA') {
+        const rank = s => {
+          const v = String(s || '').toLowerCase();
+          if (v.includes('terima') || v.includes('rekomendasi')) return 1;
+          if (v.includes('pertimbang')) return 2;
+          if (v.includes('tolak')) return 3;
+          return 4;
+        };
+        return arr.sort((a, b) => rank(a.evalStatus) - rank(b.evalStatus));
+      }
+      if (mode === 'STATUS_DIPERTIMBANGKAN') {
+        const rank = s => {
+          const v = String(s || '').toLowerCase();
+          if (v.includes('pertimbang')) return 1;
+          if (v.includes('terima') || v.includes('rekomendasi')) return 2;
+          if (v.includes('tolak')) return 3;
+          return 4;
+        };
+        return arr.sort((a, b) => rank(a.evalStatus) - rank(b.evalStatus));
+      }
+      if (mode === 'STATUS_DITOLAK') {
+        const rank = s => {
+          const v = String(s || '').toLowerCase();
+          if (v.includes('tolak')) return 1;
+          if (v.includes('pertimbang')) return 2;
+          if (v.includes('terima') || v.includes('rekomendasi')) return 3;
+          return 4;
+        };
+        return arr.sort((a, b) => rank(a.evalStatus) - rank(b.evalStatus));
+      }
       return arr;
     }
 
