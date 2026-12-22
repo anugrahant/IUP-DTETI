@@ -1176,6 +1176,8 @@
       document.getElementById('evalLiveScoreBadge').textContent = `Total: ${sum} / 20 • Skor: ${score100}`;
     }
 
+    let currentActiveSlot = '1';
+
     async function claimInterviewerSlot(applicantId) {
       const selectEl = document.getElementById('evalSlot');
       if (!selectEl) return true;
@@ -1194,14 +1196,51 @@
           showToast(json.error || 'Kedua slot interviewer sedang dipakai.');
           return false;
         }
-        selectEl.value = json.slot;
-        selectEl.disabled = true;
+        currentActiveSlot = String(json.slot);
+        selectEl.value = currentActiveSlot;
+        selectEl.disabled = false; // Biarkan dropdown tetap hidup agar bisa pindah slot
         return true;
       } catch (e) {
+        selectEl.disabled = false;
         return true;
       }
     }
 
+    async function switchInterviewerSlot(newSlot) {
+      const applicantId = Number(document.getElementById('evalId').value);
+      const selectEl = document.getElementById('evalSlot');
+      if (!applicantId || !selectEl) return;
+      if (String(newSlot) === currentActiveSlot) return;
+
+      const prevSlot = currentActiveSlot;
+      selectEl.disabled = true; // Nonaktifkan sebentar saat mengecek ke server
+      try {
+        const res = await fetch(getGsheetUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'claimSlot',
+            token: getAnyToken('dosen'),
+            id: applicantId,
+            slot: String(newSlot)
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast(json.error || 'Slot tujuan sedang dipakai dosen lain.');
+          selectEl.value = prevSlot; // Kembalikan ke slot sebelumnya
+          return;
+        }
+        currentActiveSlot = String(json.slot);
+        selectEl.value = currentActiveSlot;
+        showToast('Berhasil pindah ke Interviewer ' + currentActiveSlot);
+      } catch (e) {
+        selectEl.value = prevSlot;
+        showToast('Gagal berpindah slot. Coba lagi.');
+      } finally {
+        selectEl.disabled = false;
+      }
+    }
     function releaseInterviewerSlot(applicantId) {
       if (!applicantId) return;
       fetch(getGsheetUrl(), {
