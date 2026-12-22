@@ -956,8 +956,11 @@
             </div>
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
               <p class="text-xs font-semibold uppercase text-slate-500 mb-1">Hasil Seleksi</p>
-              <p class="font-bold text-ugm-navy">${a.evalStatus ? (a.evalStatus === 'Direkomendasikan' ? 'Diusulkan Seleksi Final ke FT (Direkomendasikan)' : 'Dipertimbangkan') : 'Dalam Proses Evaluasi'}</p>
-              <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">Hasil ini bukan pengumuman penerimaan akhir. Silakan tetap memantau pengumuman resmi melalui akun <strong>admissions.ugm.ac.id / UM UGM</strong>.</p>
+              ${a.evalStatus
+                ? `<p class="font-bold text-ugm-navy">Proses Seleksi Selesai</p>
+                   <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Silakan memantau website <strong>admissions.ugm.ac.id</strong> sesuai dengan timeline pengumuman. Semoga sukses selalu.</p>`
+                : `<p class="font-bold text-ugm-navy">Dalam Proses Evaluasi</p>`
+              }
             </div>
           </div>
         </div>
