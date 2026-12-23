@@ -1060,32 +1060,41 @@
       const q = document.getElementById('dosenSearch').value.toLowerCase().trim();
       const prodi = document.getElementById('dosenProdiFilter').value;
       const sortMode = document.getElementById('dosenSort').value;
-      const interviewerInput = document.getElementById('dosenInterviewerFilter');
-      const interviewerQ = (interviewerInput ? interviewerInput.value : '').toLowerCase().trim();
-
-      const datalist = document.getElementById('dosenInterviewerList');
-      if (datalist) {
-        const names = [...new Set(
-          applicants.flatMap(a => [a.int1, a.int2]).map(n => String(n || '').trim()).filter(Boolean)
-        )].sort((a, b) => a.localeCompare(b, 'id'));
-        datalist.innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
-      }
 
       const filtered = sortApplicants(applicants.filter(a => {
-        const nama = String(a.nama || '').toLowerCase();
-        const sma = String(a.sma || '').toLowerCase();
-        const matchQ = !q || nama.includes(q) || sma.includes(q);
         const matchP = prodi === 'ALL' || a.prodi1 === prodi;
+        if (!q) return matchP;
 
+        const s1 = String(a.evalStatus1 || a.status1 || '').trim();
+        const s2 = String(a.evalStatus2 || a.status2 || '').trim();
+        const isSplit = Boolean(s1 && s2 && s1.toLowerCase() !== s2.toLowerCase());
+        const displayStatus = isSplit ? 'Split Decision' : (a.evalStatus || s1 || s2 || 'Belum Dinilai');
+        const interviewers = [a.int1, a.int2].filter(Boolean).join(', ');
         const rawInterview = a.interviewDate || a.jadwalInterview || a.interview_date || a.jadwal || a.tanggalInterview || '';
-        const intText = [a.int1, a.int2, rawInterview].map(v => String(v || '').toLowerCase()).join(' ');
-        const matchI = !interviewerQ || intText.includes(interviewerQ);
+        const rawZoom = a.zoomLink || a.zoom_url || a.zoom || a.linkZoom || a.zoomUrl || '';
 
-        return matchQ && matchP && matchI;
+        const searchableText = [
+          a.nama,
+          a.sma,
+          a.prodi1,
+          a.prodi2,
+          a.engType,
+          a.engScore,
+          a.utbk,
+          a.evalAverage ? `${a.evalAverage} / 4` : '',
+          a.evalScore ? `Skor: ${a.evalScore}` : '',
+          displayStatus,
+          interviewers,
+          rawInterview,
+          rawZoom,
+          rawZoom ? 'Buka Zoom' : ''
+        ].map(v => String(v || '').toLowerCase()).join(' ');
+
+        return matchP && searchableText.includes(q);
       }), sortMode);
 
       document.getElementById('dosenResultCount').textContent = `Menampilkan ${filtered.length} dari ${applicants.length} pelamar`;
-      const hasFilter = q || prodi !== 'ALL' || interviewerQ || sortMode !== 'DEFAULT';
+      const hasFilter = q || prodi !== 'ALL' || sortMode !== 'DEFAULT';
       document.getElementById('dosenResetBtn').classList.toggle('hidden', !hasFilter);
 
       const grid = document.getElementById('dosenCardsGrid');
