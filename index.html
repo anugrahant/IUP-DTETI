@@ -1092,6 +1092,13 @@
           : 'badge-info';
         const interviewers = [a.int1, a.int2].filter(Boolean).join(', ') || '-';
 
+        const rawInterviewDate = String(
+          a.interviewDate || a.jadwalInterview || a.interview_date || a.jadwal || a.tanggalInterview || ''
+        ).trim();
+        const safeInterviewDate = rawInterviewDate
+          ? rawInterviewDate.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          : '-';
+
         const rawZoom = String(a.zoomLink || a.zoom_url || a.zoom || a.linkZoom || a.zoomUrl || '').trim();
         const safeZoom = /^https?:\/\//i.test(rawZoom) ? rawZoom.replace(/"/g, '&quot;') : '';
         const zoomHtml = safeZoom
@@ -1114,6 +1121,7 @@
               <div class="flex justify-between"><span class="text-slate-500">UTBK</span><span class="font-semibold text-slate-700">${a.utbk || '-'}</span></div>
               <div class="flex justify-between"><span class="text-slate-500">Rerata</span><span class="font-semibold text-ugm-navy">${a.evalAverage ? `${a.evalAverage} / 4` : '-'}</span></div>
               <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Interviewer</span><span class="font-semibold text-slate-700 text-right">${interviewers}</span></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Jadwal</span><span class="font-semibold text-slate-700 text-right">${safeInterviewDate}</span></div>
               <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Zoom</span><span class="text-right">${zoomHtml}</span></div>
             </div>
           </div>
