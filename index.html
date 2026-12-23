@@ -1077,32 +1077,6 @@
         return;
       }
 
-      const formatInterviewDate = (val) => {
-        if (!val) return '-';
-        const raw = String(val).trim();
-        if (!raw || raw === '-') return '-';
-
-        const d = new Date(raw);
-        if (Number.isNaN(d.getTime())) return raw;
-
-        const hari = d.toLocaleDateString('id-ID', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-          timeZone: 'Asia/Jakarta'
-        });
-
-        const jam = d.toLocaleTimeString('id-ID', {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-          timeZone: 'Asia/Jakarta'
-        }).replace(':', '.');
-
-        return jam === '00.00' ? hari : `${hari} Jam ${jam}`;
-      };
-
       grid.innerHTML = filtered.map(a => {
         const hasEng = a.engType && a.engType !== 'Belum punya';
         const s1 = String(a.evalStatus1 || a.status1 || '').trim();
@@ -1118,7 +1092,7 @@
           : 'badge-info';
         const interviewers = [a.int1, a.int2].filter(Boolean).join(', ') || '-';
         const rawInterview = a.interviewDate || a.jadwalInterview || a.interview_date || a.jadwal || a.tanggalInterview || '';
-        const interviewDate = formatInterviewDate(rawInterview);
+        const interviewDate = String(rawInterview ?? '').trim() || '-';
 
         const rawZoom = String(a.zoomLink || a.zoom_url || a.zoom || a.linkZoom || a.zoomUrl || '').trim();
         const safeZoom = /^https?:\/\//i.test(rawZoom) ? rawZoom.replace(/"/g, '&quot;') : '';
