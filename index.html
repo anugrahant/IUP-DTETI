@@ -1057,18 +1057,35 @@
     }
 
     function renderDosenCards() {
-      const q = document.getElementById('dosenSearch').value.toLowerCase();
+      const q = document.getElementById('dosenSearch').value.toLowerCase().trim();
       const prodi = document.getElementById('dosenProdiFilter').value;
       const sortMode = document.getElementById('dosenSort').value;
+      const interviewerInput = document.getElementById('dosenInterviewerFilter');
+      const interviewerQ = (interviewerInput ? interviewerInput.value : '').toLowerCase().trim();
+
+      const datalist = document.getElementById('dosenInterviewerList');
+      if (datalist) {
+        const names = [...new Set(
+          applicants.flatMap(a => [a.int1, a.int2]).map(n => String(n || '').trim()).filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, 'id'));
+        datalist.innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+      }
 
       const filtered = sortApplicants(applicants.filter(a => {
-        const matchQ = !q || a.nama.toLowerCase().includes(q) || a.sma.toLowerCase().includes(q);
+        const nama = String(a.nama || '').toLowerCase();
+        const sma = String(a.sma || '').toLowerCase();
+        const matchQ = !q || nama.includes(q) || sma.includes(q);
         const matchP = prodi === 'ALL' || a.prodi1 === prodi;
-        return matchQ && matchP;
+
+        const rawInterview = a.interviewDate || a.jadwalInterview || a.interview_date || a.jadwal || a.tanggalInterview || '';
+        const intText = [a.int1, a.int2, rawInterview].map(v => String(v || '').toLowerCase()).join(' ');
+        const matchI = !interviewerQ || intText.includes(interviewerQ);
+
+        return matchQ && matchP && matchI;
       }), sortMode);
 
       document.getElementById('dosenResultCount').textContent = `Menampilkan ${filtered.length} dari ${applicants.length} pelamar`;
-      const hasFilter = q || prodi !== 'ALL' || sortMode !== 'DEFAULT';
+      const hasFilter = q || prodi !== 'ALL' || interviewerQ || sortMode !== 'DEFAULT';
       document.getElementById('dosenResetBtn').classList.toggle('hidden', !hasFilter);
 
       const grid = document.getElementById('dosenCardsGrid');
