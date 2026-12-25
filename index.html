@@ -1684,5 +1684,106 @@
     // Init
     lucide.createIcons();
   </script>
+  <script>
+(function () {
+  const KEY = 'dosen_eval_per_role_v1';
+  const loadAll = () => {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
+  };
+  const saveAll = (d) => {
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
+  };
+
+  const getId = () => String(document.getElementById('evalId')?.value || '');
+  const getRoleEl = () => document.getElementById('interviewerRole') || document.getElementById('evalRole');
+  const getRole = () => {
+    const v = String(getRoleEl()?.value || '').toLowerCase();
+    return (v.includes('2') || v === 'int2') ? 'int2' : 'int1';
+  };
+
+  let lastRole = getRole();
+
+  function getScores() {
+    const out = {};
+    document.querySelectorAll('[id^="rubric_"]').forEach(el => {
+      const k = el.id.replace(/^rubric_/, '');
+      if (el.value !== '') out[k] = el.value;
+    });
+    return out;
+  }
+
+  function saveRole(role) {
+    const id = getId();
+    if (!id || !role) return;
+    const all = loadAll();
+    all[id] = all[id] || {};
+    all[id][role] = {
+      status: document.getElementById('evalStatus')?.value || '',
+      score: document.getElementById('evalScore')?.value || '',
+      prodi2Rec: document.getElementById('evalProdi2Rec')?.value || '',
+      comment: document.getElementById('evalNotes')?.value || '',
+      scores: getScores()
+    };
+    saveAll(all);
+  }
+
+  function loadCurrent() {
+    const id = getId();
+    if (!id) return;
+    const role = getRole();
+    lastRole = role;
+    const saved = loadAll()?.[id]?.[role];
+    if (!saved) return;
+
+    if (document.getElementById('evalStatus') && saved.status) document.getElementById('evalStatus').value = saved.status;
+    if (document.getElementById('evalScore') && saved.score !== undefined) document.getElementById('evalScore').value = saved.score;
+    if (document.getElementById('evalProdi2Rec') && saved.prodi2Rec) document.getElementById('evalProdi2Rec').value = saved.prodi2Rec;
+    if (document.getElementById('evalNotes') && saved.comment !== undefined) document.getElementById('evalNotes').value = saved.comment;
+
+    Object.entries(saved.scores || {}).forEach(([k, v]) => {
+      const el = document.getElementById('rubric_' + k);
+      if (el) el.value = v;
+    });
+    if (typeof updateRubricTotal === 'function') updateRubricTotal();
+  }
+
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (t.id === 'interviewerRole' || t.id === 'evalRole') {
+      saveRole(lastRole);
+      setTimeout(loadCurrent, 30);
+      return;
+    }
+    if (
+      t.closest('#dosenModal, [id*="Modal"]') ||
+      ['evalStatus', 'evalScore', 'evalProdi2Rec', 'evalNotes'].includes(t.id) ||
+      t.id?.startsWith('rubric_')
+    ) {
+      saveRole(getRole());
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (t.id === 'evalNotes' || t.id?.startsWith('rubric_')) {
+      saveRole(getRole());
+    }
+  });
+
+  const origOpen = window.openDosenModal;
+  if (typeof origOpen === 'function') {
+    window.openDosenModal = async function (id) {
+      const res = await origOpen.apply(this, arguments);
+      setTimeout(() => {
+        lastRole = getRole();
+        loadCurrent();
+      }, 120);
+      return res;
+    };
+  }
+})();
+</script>
 </body>
 </html>
