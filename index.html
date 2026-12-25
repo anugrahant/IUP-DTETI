@@ -1698,6 +1698,72 @@
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
   };
 
+  function parseRubric(raw) {
+    if (!raw) return {};
+    if (typeof raw === 'object') return raw;
+    try {
+      const obj = JSON.parse(raw);
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function getApplicantsList() {
+    if (Array.isArray(window.applicants)) return window.applicants;
+    try {
+      if (typeof applicants !== 'undefined' && Array.isArray(applicants)) {
+        window.applicants = applicants;
+        return applicants;
+      }
+    } catch {}
+    return [];
+  }
+
+  function hydrateFromApplicants() {
+    const list = getApplicantsList();
+    if (!list.length) return;
+    const all = loadAll();
+    let changed = false;
+
+    list.forEach(a => {
+      if (!a || a.id === undefined || a.id === null) return;
+      const id = String(a.id);
+      all[id] = all[id] || {};
+
+      const sheetInt1 = {
+        status: a.evalStatus1 || a.evalStatus || '',
+        score: a.evalScore1 || a.evalScore || '',
+        prodi2Rec: a.evalProdi2Rec1 || a.evalProdi2Rec || '',
+        comment: a.evalNotes1 || a.evalNotes || '',
+        scores: parseRubric(a.evalRubric1 || a.evalRubric),
+        fromSheet: true
+      };
+      const sheetInt2 = {
+        status: a.evalStatus2 || '',
+        score: a.evalScore2 || '',
+        prodi2Rec: a.evalProdi2Rec2 || '',
+        comment: a.evalNotes2 || '',
+        scores: parseRubric(a.evalRubric2),
+        fromSheet: true
+      };
+
+      const has1 = sheetInt1.status || sheetInt1.score || sheetInt1.comment || Object.keys(sheetInt1.scores).length;
+      const has2 = sheetInt2.status || sheetInt2.score || sheetInt2.comment || Object.keys(sheetInt2.scores).length;
+
+      if (has1 && (!all[id].int1 || all[id].int1.fromSheet !== false)) {
+        all[id].int1 = sheetInt1;
+        changed = true;
+      }
+      if (has2 && (!all[id].int2 || all[id].int2.fromSheet !== false)) {
+        all[id].int2 = sheetInt2;
+        changed = true;
+      }
+    });
+
+    if (changed) saveAll(all);
+  }
+
   const getId = () => String(document.getElementById('evalId')?.value || '');
   const getRoleEl = () => document.getElementById('interviewerRole') || document.getElementById('evalRole');
   const getRole = () => {
@@ -1713,35 +1779,14 @@
     }[m]));
   }
 
-  function getScores() {
-    const out = {};
-    document.querySelectorAll('[id^="rubric_"]').forEach(el => {
-      const k = el.id.replace(/^rubric_/, '');
-      if (el.value !== '') out[k] = el.value;
-    });
-    return out;
-  }
-
-  function clearFormFields() {
-    const notes = document.getElementById('evalNotes');
-    const score = document.getElementById('evalScore');
-    if (notes) notes.value = '';
-    if (score) score.value = '';
-    document.querySelectorAll('[id^="rubric_"]').forEach(el => {
-      el.value = '';
-    });
-  }
-
   function ensurePeerBox() {
     let box = document.getElementById('peerEvalComparisonBox');
     if (box) return box;
-
     const anchor =
       document.getElementById('evalNotes')?.closest('div') ||
       document.getElementById('dosenModal')?.querySelector('form') ||
       document.getElementById('dosenModal');
     if (!anchor) return null;
-
     box = document.createElement('div');
     box.id = 'peerEvalComparisonBox';
     box.className = 'mt-4 pt-3 border-t border-slate-200 space-y-2';
@@ -1759,11 +1804,10 @@
 
     const card = (label, roleKey, d) => {
       const isMine = roleKey === currentRole;
-      const hasData = d.status || d.score || d.comment || (d.scores && Object.keys(d.scores).length);
-      const rubricText = d.scores && Object.keys(d.scores).length
-        ? Object.entries(d.scores).map(([k, v]) => `${k}: ${v}`).join(' · ')
+      const rub = parseRubric(d.scores);
+      const rubricText = Object.keys(rub).length
+        ? Object.entries(rub).map(([k, v]) => `${k}: ${v}`).join(' · ')
         : '-';
-
       return `
         <div class="rounded-xl border p-3 text-xs ${isMine ? 'bg-blue-50/60 border-blue-200' : 'bg-slate-50 border-slate-200'}">
           <div class="flex items-center justify-between gap-2 mb-1">
@@ -1782,14 +1826,25 @@
     };
 
     box.innerHTML = `
-      <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-        Rekap Penilaian Dua Pewawancara (Saling Terlihat)
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+          Rekap Penilaian Dua Pewawancara (Saling Terlihat)
+        </span>
+        <button type="button" id="btnRefreshPeerEval" class="text-[11px] font-semibold text-blue-700 hover:underline">
+          Muat Ulang dari Sheets
+        </button>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         ${card('Interviewer 1', 'int1', int1)}
         ${card('Interviewer 2', 'int2', int2)}
       </div>
     `;
+
+    document.getElementById('btnRefreshPeerEval')?.addEventListener('click', async () => {
+      if (typeof syncAllFromGas === 'function') await syncAllFromGas('dosen', true);
+      hydrateFromApplicants();
+      renderPeerSummary(id, activeRole || getRole());
+    });
   }
 
   function saveRole(role) {
@@ -1797,7 +1852,11 @@
     const id = getId();
     const targetRole = role || activeRole || getRole();
     if (!id || !targetRole) return;
-
+    const scores = {};
+    document.querySelectorAll('[id^="rubric_"]').forEach(el => {
+      const k = el.id.replace(/^rubric_/, '');
+      if (el.value !== '') scores[k] = el.value;
+    });
     const all = loadAll();
     all[id] = all[id] || {};
     all[id][targetRole] = {
@@ -1805,7 +1864,8 @@
       score: document.getElementById('evalScore')?.value || '',
       prodi2Rec: document.getElementById('evalProdi2Rec')?.value || '',
       comment: document.getElementById('evalNotes')?.value || '',
-      scores: getScores(),
+      scores,
+      fromSheet: false,
       updatedAt: new Date().toISOString()
     };
     saveAll(all);
@@ -1815,11 +1875,10 @@
   function loadRole(role) {
     const id = getId();
     if (!id) return;
+    hydrateFromApplicants();
     const targetRole = role || getRole();
     activeRole = targetRole;
-
     isHydrating = true;
-    clearFormFields();
 
     const saved = loadAll()?.[id]?.[targetRole];
     if (saved) {
@@ -1827,55 +1886,43 @@
       if (document.getElementById('evalScore') && saved.score !== undefined) document.getElementById('evalScore').value = saved.score;
       if (document.getElementById('evalProdi2Rec') && saved.prodi2Rec) document.getElementById('evalProdi2Rec').value = saved.prodi2Rec;
       if (document.getElementById('evalNotes') && saved.comment !== undefined) document.getElementById('evalNotes').value = saved.comment;
-
-      Object.entries(saved.scores || {}).forEach(([k, v]) => {
+      const rub = parseRubric(saved.scores);
+      Object.entries(rub).forEach(([k, v]) => {
         const el = document.getElementById('rubric_' + k);
         if (el) el.value = v;
       });
     }
-
-    if (typeof updateRubricTotal === 'function') updateRubricTotal();
     renderPeerSummary(id, targetRole);
     setTimeout(() => { isHydrating = false; }, 60);
   }
 
+  window.addEventListener('applicants:synced', () => {
+    hydrateFromApplicants();
+    const id = getId();
+    if (id) renderPeerSummary(id, activeRole || getRole());
+  });
+
   document.addEventListener('change', (e) => {
     const t = e.target;
     if (!t || isHydrating) return;
-
     if (t.id === 'interviewerRole' || t.id === 'evalRole') {
       if (activeRole) saveRole(activeRole);
-      const nextRole = getRole();
-      setTimeout(() => loadRole(nextRole), 40);
+      setTimeout(() => loadRole(getRole()), 40);
       return;
     }
-
-    if (
-      t.closest('#dosenModal, [id*="Modal"]') ||
-      ['evalStatus', 'evalScore', 'evalProdi2Rec', 'evalNotes'].includes(t.id) ||
-      t.id?.startsWith('rubric_')
-    ) {
-      saveRole(activeRole || getRole());
-    }
-  });
-
-  document.addEventListener('input', (e) => {
-    const t = e.target;
-    if (!t || isHydrating) return;
-    if (t.id === 'evalNotes' || t.id?.startsWith('rubric_')) {
+    if (t.closest('#dosenModal, [id*="Modal"]') || ['evalStatus', 'evalScore', 'evalProdi2Rec', 'evalNotes'].includes(t.id) || t.id?.startsWith('rubric_')) {
       saveRole(activeRole || getRole());
     }
   });
 
   const origOpen = window.openDosenModal;
   if (typeof origOpen === 'function') {
-    window.openDosenModal = async function (id) {
+    window.openDosenModal = async function () {
       const res = await origOpen.apply(this, arguments);
       setTimeout(() => loadRole(getRole()), 140);
       return res;
     };
   }
 })();
-</script>
-</body>
+</script></body>
 </html>
