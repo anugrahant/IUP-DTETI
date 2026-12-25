@@ -756,6 +756,8 @@
         const json = await res.json();
         if (json.ok && Array.isArray(json.data)) {
           applicants = json.data;
+          window.applicants = applicants;
+          window.dispatchEvent(new CustomEvent('applicants:synced', { detail: applicants }));
           if (role === 'dosen') renderDosenCards();
           if (role === 'admin') renderAdminAll();
           if (notify) showToast(`Data disinkronkan (${applicants.length} pelamar).`);
@@ -768,7 +770,6 @@
         if (notify) showToast('Gagal menyinkronkan data dari Google Sheets.');
       }
     }
-
     function switchPelamarTab(tab) {
       const isForm = tab === 'form';
       document.getElementById('pelamar-form-panel').classList.toggle('hidden', !isForm);
