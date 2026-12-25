@@ -1536,7 +1536,7 @@
       if (slotEl) slotEl.value = claimedSlot;
 
       fillDosenFormForSlot_(a, claimedSlot);
-    }
+
       const linkBtn = (label, url) => url
         ? `<a href="${url}" target="_blank" class="px-3 py-1.5 rounded-lg bg-blue-50 text-ugm-blue text-xs font-semibold hover:bg-blue-100 transition flex items-center gap-1.5"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> ${label}</a>`
         : `<span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 text-xs">${label} (kosong)</span>`;
@@ -1560,7 +1560,7 @@
         </div>
         ${buildPeerEvalSummaryHtml_(a, claimedSlot)}
       `;
-
+    }
       if (slotAlreadySaved) {
         if (modalEl) modalEl.dataset.lockedSlot = claimedSlot;
         setDosenFormLocked_(
