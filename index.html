@@ -1399,88 +1399,115 @@
       }
     }
    async function saveDosenEvaluation(e) {
-   e.preventDefault();
+      e.preventDefault();
 
-   const konfirmasi = confirm('Apakah Bapak/Ibu sudah menuliskan Nama pada Catatan Pewawancara?');
-   if (!konfirmasi) {
-     const notesEl = document.getElementById('evalNotes');
-     if (notesEl) notesEl.focus();
-     return;
-   }
+      const konfirmasi = confirm('Apakah Bapak/Ibu sudah menuliskan Nama pada Catatan Pewawancara?');
+      if (!konfirmasi) {
+        const notesEl = document.getElementById('evalNotes');
+        if (notesEl) notesEl.focus();
+        return;
+      }
 
-   const konfirmasi2 = confirm('Mohon dicek kembali untuk menuliskan nama Bapak/Ibu pada kolom catatan pewawancara. Lanjutkan simpan?');
-   if (!konfirmasi2) {
-     const notesEl = document.getElementById('evalNotes');
-     if (notesEl) notesEl.focus();
-     return;
-   }
+      const konfirmasi2 = confirm('Mohon dicek kembali untuk menuliskan nama Bapak/Ibu pada kolom catatan pewawancara. Lanjutkan simpan?');
+      if (!konfirmasi2) {
+        const notesEl = document.getElementById('evalNotes');
+        if (notesEl) notesEl.focus();
+        return;
+      }
 
-   const id = Number(document.getElementById('evalId').value);
-   const a = applicants.find(x => x.id === id);
-   if (!a) return;
+      const id = Number(document.getElementById('evalId').value);
+      const a = applicants.find(x => x.id === id);
+      if (!a) return;
 
-   const slot = document.getElementById('evalSlot')?.value || '1';
-   const rubricData = {};
-   RUBRIC_CRITERIA.forEach(c => {
-     const el = document.getElementById('rubric_' + c.key);
-     if (el && el.value) rubricData[c.key] = el.value;
-   });
+      const modalEl = document.getElementById('dosenModal');
+      const rawSlot =
+        window.currentEvalSlot ||
+        window.activeEvalSlot ||
+        modalEl?.dataset?.activeSlot ||
+        modalEl?.dataset?.slot ||
+        document.getElementById('evalSlot')?.value ||
+        '1';
+      const slot = String(rawSlot).trim() === '2' ? '2' : '1';
 
-   const payload = {
-     action: 'saveEval',
-     token: getAnyToken('dosen'),
-     id,
-     slot,
-     evalScore: document.getElementById('evalScore').value,
-     evalStatus: document.getElementById('evalStatus').value,
-     evalProdi2Rec: document.getElementById('evalProdi2Rec').value,
-     evalNotes: document.getElementById('evalNotes').value,
-     evalRubric: JSON.stringify(rubricData)
-   };
+      const rubricData = {};
+      RUBRIC_CRITERIA.forEach(c => {
+        const el = document.getElementById('rubric_' + c.key);
+        if (el && el.value) rubricData[c.key] = el.value;
+      });
 
-   const btn = document.getElementById('saveEvalBtn');
-   btn.disabled = true;
-   btn.textContent = 'Menyimpan...';
-   try {
-     const res = await fetch(getGsheetUrl(), {
-       method: 'POST',
-       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-       body: JSON.stringify(payload)
-     });
-     const json = await res.json();
-     if (!json.ok) {
-       showToast('Gagal menyimpan: ' + (json.error || 'Error'));
-       return;
-     }
-     if (slot === '2') {
-       a.evalScore2 = payload.evalScore;
-       a.evalStatus2 = payload.evalStatus;
-       a.evalProdi2Rec2 = payload.evalProdi2Rec;
-       a.evalNotes2 = payload.evalNotes;
-       a.evalRubric2 = payload.evalRubric;
-     } else {
-       a.evalScore = payload.evalScore;
-       a.evalStatus = payload.evalStatus;
-       a.evalProdi2Rec = payload.evalProdi2Rec;
-       a.evalNotes = payload.evalNotes;
-       a.evalRubric = payload.evalRubric;
-     }
-     closeModal('dosenModal');
-     renderDosenCards();
-     showToast(`Penilaian Interviewer ${slot} untuk ${a.nama} tersimpan ke Google Sheets!`);
-   } catch (ex) {
-     showToast('Gagal terhubung ke Google Sheets.');
-   } finally {
-     btn.disabled = false;
-     btn.textContent = 'Simpan Penilaian';
-   }
- }
+      const payload = {
+        action: 'saveEval',
+        token: getAnyToken('dosen'),
+        id,
+        slot,
+        evalScore: document.getElementById('evalScore').value,
+        evalStatus: document.getElementById('evalStatus').value,
+        evalProdi2Rec: document.getElementById('evalProdi2Rec').value,
+        evalNotes: document.getElementById('evalNotes').value,
+        evalRubric: JSON.stringify(rubricData)
+      };
+
+      const btn = document.getElementById('saveEvalBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const res = await fetch(getGsheetUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showToast('Gagal menyimpan: ' + (json.error || 'Error'));
+          return;
+        }
+        if (slot === '2') {
+          a.evalScore2 = payload.evalScore;
+          a.evalStatus2 = payload.evalStatus;
+          a.evalProdi2Rec2 = payload.evalProdi2Rec;
+          a.evalNotes2 = payload.evalNotes;
+          a.evalRubric2 = payload.evalRubric;
+        } else {
+          a.evalScore = payload.evalScore;
+          a.evalStatus = payload.evalStatus;
+          a.evalProdi2Rec = payload.evalProdi2Rec;
+          a.evalNotes = payload.evalNotes;
+          a.evalRubric = payload.evalRubric;
+          a.evalScore1 = payload.evalScore;
+          a.evalStatus1 = payload.evalStatus;
+          a.evalProdi2Rec1 = payload.evalProdi2Rec;
+          a.evalNotes1 = payload.evalNotes;
+          a.evalRubric1 = payload.evalRubric;
+        }
+
+        window.currentEvalSlot = '';
+        window.activeEvalSlot = '';
+        if (modalEl) {
+          delete modalEl.dataset.activeSlot;
+          delete modalEl.dataset.slot;
+        }
+
+        if (typeof syncAllFromGas === 'function') {
+          try { await syncAllFromGas('dosen', true); } catch (_) {}
+        }
+        window.dispatchEvent(new CustomEvent('applicants:synced'));
+
+        closeModal('dosenModal');
+        renderDosenCards();
+        showToast(`Penilaian Interviewer ${slot} untuk ${a.nama} tersimpan ke Google Sheets!`);
+      } catch (ex) {
+        showToast('Gagal terhubung ke Google Sheets.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Penilaian';
+      }
+    }
 
     function renderAdminAll() {
       const total = applicants.length;
       const verif = applicants.filter(a => a.verif === 'Terverifikasi').length;
       const scheduled = applicants.filter(a => a.jadwal).length;
-      const evaluated = applicants.filter(a => a.evalStatus).length;
+      const evaluated = applicants.filter(a => a.evalStatus || a.evalStatus1 || a.evalStatus2).length;
 
       document.getElementById('adminKpi').innerHTML = [
         ['Total Pelamar', total, 'users', 'text-ugm-navy'],
@@ -1500,7 +1527,6 @@
       renderAdminTable();
       lucide.createIcons();
     }
-
     function renderAdminTable() {
       const q = document.getElementById('adminSearch').value.toLowerCase();
       const sortMode = document.getElementById('adminSort') ? document.getElementById('adminSort').value : 'DEFAULT';
