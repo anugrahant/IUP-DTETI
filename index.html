@@ -1315,17 +1315,41 @@
       const canOpen = await claimInterviewerSlot(a.id);
       if (!canOpen) return;
 
+      const modalEl = document.getElementById('dosenModal');
+      const claimedSlot = String(
+        window.currentEvalSlot ||
+        window.activeEvalSlot ||
+        modalEl?.dataset?.activeSlot ||
+        modalEl?.dataset?.slot ||
+        ''
+      );
+      if (claimedSlot === '1' || claimedSlot === '2') {
+        window.currentEvalSlot = claimedSlot;
+        if (modalEl) modalEl.dataset.activeSlot = claimedSlot;
+      }
+
+      const isSlot2 = claimedSlot === '2';
+      const slotScore = isSlot2 ? (a.evalScore2 ?? '') : (a.evalScore1 ?? a.evalScore ?? '');
+      const slotStatus = isSlot2 ? (a.evalStatus2 || '') : (a.evalStatus1 || a.evalStatus || 'Direkomendasikan');
+      const slotProdi2Rec = isSlot2
+        ? (a.evalProdi2Rec2 || '')
+        : (a.evalProdi2Rec1 || a.evalProdi2Rec || (a.prodi2 && a.prodi2 !== '-' ? 'Ya, dapat diusulkan ke Prodi Pilihan 2' : 'Tidak ada Prodi Pilihan 2'));
+      const slotNotes = isSlot2 ? (a.evalNotes2 ?? '') : (a.evalNotes1 ?? a.evalNotes ?? '');
+      const slotRubricRaw = isSlot2 ? (a.evalRubric2 || '') : (a.evalRubric1 || a.evalRubric || '');
+
       document.getElementById('evalId').value = a.id;
       document.getElementById('modalDosenName').textContent = a.nama;
       document.getElementById('modalDosenSub').textContent = `${a.sma} • Pilihan 1: ${a.prodi1}${a.prodi2 && a.prodi2 !== '-' ? ' • Pilihan 2: ' + a.prodi2 : ''} • WA: ${a.wa}`;
-      document.getElementById('evalScore').value = a.evalScore || '';
-      document.getElementById('evalStatus').value = a.evalStatus || 'Direkomendasikan';
-      document.getElementById('evalProdi2Rec').value = a.evalProdi2Rec || (a.prodi2 && a.prodi2 !== '-' ? 'Ya, dapat diusulkan ke Prodi Pilihan 2' : 'Tidak ada Prodi Pilihan 2');
-      document.getElementById('evalNotes').value = a.evalNotes || '';
+      document.getElementById('evalScore').value = slotScore;
+      document.getElementById('evalStatus').value = slotStatus;
+      document.getElementById('evalProdi2Rec').value = slotProdi2Rec;
+      document.getElementById('evalNotes').value = slotNotes;
 
       let savedRubric = {};
       try {
-        savedRubric = a.evalRubric ? JSON.parse(a.evalRubric) : {};
+        savedRubric = slotRubricRaw
+          ? (typeof slotRubricRaw === 'string' ? JSON.parse(slotRubricRaw) : slotRubricRaw)
+          : {};
       } catch (err) {}
 
       document.getElementById('rubricFields').innerHTML = RUBRIC_CRITERIA.map(c => `
@@ -1335,7 +1359,7 @@
             <option value="">-- Pilih Level (1–4) --</option>
             ${c.levels.map((desc, idx) => {
               const val = String(idx + 1);
-              return `<option value="${val}" ${String(savedRubric[c.key]) === val ? 'selected' : ''}>${desc}</option>`;
+              return `<option value="${val}" ${String(savedRubric[c.key] || '') === val ? 'selected' : ''}>${desc}</option>`;
             }).join('')}
           </select>
         </div>
@@ -1364,10 +1388,16 @@
           ${linkBtn('Sertifikat Prestasi', a.linkPrestasi)}
         </div>
       `;
+
       document.getElementById('dosenModal').classList.remove('hidden');
       lucide.createIcons();
-    }
 
+      if (claimedSlot === '1' || claimedSlot === '2') {
+        window.dispatchEvent(new CustomEvent('eval:slot-claimed', {
+          detail: { id: a.id, slot: claimedSlot }
+        }));
+      }
+    }
    async function saveDosenEvaluation(e) {
    e.preventDefault();
 
