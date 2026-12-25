@@ -1307,12 +1307,65 @@
       }
     });
 
+    function buildPeerEvalSummaryHtml_(a, claimedSlot) {
+      const has1 = Boolean(a.evalStatus1 || a.evalScore1 || a.evalNotes1 || a.evalRubric1 || a.evalStatus || a.evalScore || a.evalNotes || a.evalRubric);
+      const has2 = Boolean(a.evalStatus2 || a.evalScore2 || a.evalNotes2 || a.evalRubric2);
+
+      const fmtRubric = (raw) => {
+        if (!raw) return '-';
+        try {
+          const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          const vals = Object.values(obj || {}).filter(Boolean);
+          return vals.length ? vals.join(', ') : '-';
+        } catch (_) {
+          return String(raw);
+        }
+      };
+
+      const card = (label, slotNum, active, data, hasData) => `
+        <div class="p-3 rounded-xl border ${active ? 'border-ugm-blue bg-blue-50/60' : 'border-slate-200 bg-slate-50'} space-y-1 text-xs">
+          <div class="flex items-center justify-between font-bold text-ugm-navy">
+            <span>${label}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] ${active ? 'bg-ugm-blue text-white' : 'bg-slate-200 text-slate-700'}">Slot ${slotNum}</span>
+          </div>
+          ${hasData ? `
+            <div><span class="text-slate-500">Status:</span> <span class="font-semibold">${data.status || '-'}</span></div>
+            <div><span class="text-slate-500">Skor:</span> <span class="font-semibold">${data.score || '-'}</span></div>
+            <div><span class="text-slate-500">Rekomendasi Prodi 2:</span> <span class="font-medium">${data.prodi2 || '-'}</span></div>
+            <div><span class="text-slate-500">Rubrik:</span> <span class="font-medium">${fmtRubric(data.rubric)}</span></div>
+            <div><span class="text-slate-500">Catatan:</span> <span class="font-medium">${data.notes || '-'}</span></div>
+          ` : `<div class="text-slate-400 italic">Belum ada penilaian tersimpan.</div>`}
+        </div>
+      `;
+
+      return `
+        <div class="mt-3 pt-3 border-t border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-ugm-navy uppercase tracking-wide">Rekap Saling Intip Penilaian</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${card('Interviewer 1', '1', String(claimedSlot) === '1', {
+              status: a.evalStatus1 || a.evalStatus,
+              score: a.evalScore1 || a.evalScore,
+              prodi2: a.evalProdi2Rec1 || a.evalProdi2Rec,
+              rubric: a.evalRubric1 || a.evalRubric,
+              notes: a.evalNotes1 || a.evalNotes
+            }, has1)}
+            ${card('Interviewer 2', '2', String(claimedSlot) === '2', {
+              status: a.evalStatus2,
+              score: a.evalScore2,
+              prodi2: a.evalProdi2Rec2,
+              rubric: a.evalRubric2,
+              notes: a.evalNotes2
+            }, has2)}
+          </div>
+        </div>
+      `;
+    }
+
     async function openDosenModal(id) {
       const targetId = Number(id);
       let a = applicants.find(x => Number(x.id) === targetId);
       if (!a) return;
 
-      // Ambil data terbaru dari Sheets agar eval*1 dan eval*2 tidak basi
       if (typeof syncAllFromGas === 'function') {
         try {
           await syncAllFromGas('dosen', true);
@@ -1328,7 +1381,6 @@
       const prodi2El = document.getElementById('evalProdi2Rec');
       const notesEl = document.getElementById('evalNotes');
 
-      // Reset state & input sebelum klaim slot
       window.currentEvalSlot = '';
       window.activeEvalSlot = '';
       if (modalEl) {
@@ -1343,7 +1395,6 @@
       if (notesEl) notesEl.value = '';
       document.getElementById('rubricFields').innerHTML = '';
 
-      // Kunci slot Interviewer 1 atau 2 otomatis sebelum modal terbuka
       const canOpen = await claimInterviewerSlot(a.id);
       if (!canOpen) return;
 
@@ -1425,6 +1476,7 @@
           ${linkBtn('Financial Commitment', a.linkFin)}
           ${linkBtn('Sertifikat Prestasi', a.linkPrestasi)}
         </div>
+        ${buildPeerEvalSummaryHtml_(a, claimedSlot)}
       `;
 
       modalEl?.classList.remove('hidden');
@@ -1517,7 +1569,6 @@
           a.evalRubric1 = payload.evalRubric;
         }
 
-        // Lepas kunci slot di backend setelah simpan sukses
         try {
           await fetch(getGsheetUrl(), {
             method: 'POST',
@@ -1553,6 +1604,7 @@
         btn.textContent = 'Simpan Penilaian';
       }
     }
+
     function renderAdminAll() {
       const total = applicants.length;
       const verif = applicants.filter(a => a.verif === 'Terverifikasi').length;
@@ -1577,12 +1629,16 @@
       renderAdminTable();
       lucide.createIcons();
     }
+
     function renderAdminTable() {
       const q = document.getElementById('adminSearch').value.toLowerCase();
       const sortMode = document.getElementById('adminSort') ? document.getElementById('adminSort').value : 'DEFAULT';
       const rows = sortApplicants(applicants.filter(a => !q || a.nama.toLowerCase().includes(q) || a.email.toLowerCase().includes(q) || a.sma.toLowerCase().includes(q)), sortMode);
       document.getElementById('adminTableBody').innerHTML = rows.map(a => {
         const vb = a.verif === 'Terverifikasi' ? 'badge-ok' : a.verif === 'Perlu Revisi' ? 'badge-miss' : 'badge-warn';
+        const int1Summary = (a.evalScore1 || a.evalScore) ? `Int 1: ${a.evalScore1 || a.evalScore} (${a.evalStatus1 || a.evalStatus || '-'})` : '';
+        const int2Summary = (a.evalScore2 || a.evalStatus2) ? `Int 2: ${a.evalScore2 || '-'} (${a.evalStatus2 || '-'})` : '';
+        const evalText = [int1Summary, int2Summary].filter(Boolean).join(' • ');
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3">
@@ -1595,7 +1651,7 @@
             <td class="px-4 py-3 text-xs">
               ${a.jadwal ? `<div class="font-medium text-slate-700">${a.jadwal}</div><div class="text-slate-500">${[a.int1, a.int2].filter(Boolean).join(', ') || 'Pewawancara belum diisi'}</div>` : '<span class="text-slate-400">Belum dijadwalkan</span>'}
             </td>
-            <td class="px-4 py-3 text-xs font-semibold">${a.evalScore ? `${a.evalScore} (${a.evalStatus})` : '<span class="text-slate-400 font-normal">Belum dinilai</span>'}</td>
+            <td class="px-4 py-3 text-xs font-semibold">${evalText || '<span class="text-slate-400 font-normal">Belum dinilai</span>'}</td>
             <td class="px-4 py-3 text-right whitespace-nowrap">
               <div class="inline-flex items-center gap-1.5">
                 <button onclick="openAdminModal(${a.id})" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-ugm-navy hover:text-white text-xs font-semibold transition">Edit</button>
@@ -1606,7 +1662,6 @@
         `;
       }).join('');
     }
-
     function openAdminModal(id) {
   const a = applicants.find(x => x.id === id);
   if (!a) return;
