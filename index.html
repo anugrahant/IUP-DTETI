@@ -1690,6 +1690,7 @@
   const KEY = 'dosen_eval_per_role_v1';
   let isHydrating = false;
   let activeRole = 'int1';
+  let activeId = '';
 
   const loadAll = () => {
     try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
@@ -1735,18 +1736,21 @@
   }
 
   function getRole() {
-    // Prioritas 1: slot aktif yang disimpan kode utama (jika ada)
-    const modal = document.getElementById('dosenModal');
-    const dsSlot = modal?.dataset?.activeSlot || modal?.dataset?.slot || window.currentEvalSlot || window.activeSlot;
-    if (dsSlot === '1' || dsSlot === '2') return normalizeRole(dsSlot);
-
-    // Prioritas 2: dropdown / radio aktif
     const el = getRoleEl();
     if (el) {
       const txt = el.options?.[el.selectedIndex]?.text || '';
       return normalizeRole(`${el.value || ''} ${txt}`);
     }
+    const modal = document.getElementById('dosenModal');
+    const dsSlot = modal?.dataset?.activeSlot || modal?.dataset?.slot || window.currentEvalSlot || window.activeSlot;
+    if (dsSlot === '1' || dsSlot === '2') return normalizeRole(dsSlot);
     return activeRole || 'int1';
+  }
+
+  function hasAnyEval(d) {
+    if (!d) return false;
+    const rub = parseRubric(d.scores);
+    return Boolean(d.status || d.score || d.prodi2Rec || d.comment || Object.keys(rub).length);
   }
 
   function hydrateFromApplicants() {
@@ -1766,7 +1770,7 @@
         prodi2Rec: a.evalProdi2Rec1 || a.evalProdi2Rec || '',
         comment: a.evalNotes1 || a.evalNotes || '',
         scores: parseRubric(a.evalRubric1 || a.evalRubric),
-        fromSheet: true
+        source: 'sheet'
       };
       const sheetInt2 = {
         status: a.evalStatus2 || '',
@@ -1774,20 +1778,22 @@
         prodi2Rec: a.evalProdi2Rec2 || '',
         comment: a.evalNotes2 || '',
         scores: parseRubric(a.evalRubric2),
-        fromSheet: true
+        source: 'sheet'
       };
 
-      const has1 = sheetInt1.status || sheetInt1.score || sheetInt1.comment || Object.keys(sheetInt1.scores).length;
-      const has2 = sheetInt2.status || sheetInt2.score || sheetInt2.comment || Object.keys(sheetInt2.scores).length;
-
-      // Hanya isi dari Sheet jika slot tersebut belum punya draft lokal yang belum di-sync
-      if (has1 && (!all[id].int1 || all[id].int1.fromSheet !== false)) {
-        all[id].int1 = sheetInt1;
-        changed = true;
+      if (hasAnyEval(sheetInt1)) {
+        const cur1 = all[id].int1;
+        if (!cur1 || cur1.source === 'sheet' || cur1.comment === sheetInt1.comment) {
+          all[id].int1 = sheetInt1;
+          changed = true;
+        }
       }
-      if (has2 && (!all[id].int2 || all[id].int2.fromSheet !== false)) {
-        all[id].int2 = sheetInt2;
-        changed = true;
+      if (hasAnyEval(sheetInt2)) {
+        const cur2 = all[id].int2;
+        if (!cur2 || cur2.source === 'sheet' || cur2.comment === sheetInt2.comment) {
+          all[id].int2 = sheetInt2;
+          changed = true;
+        }
       }
     });
 
@@ -1870,12 +1876,19 @@
     });
   }
 
+  function clearFormFields() {
+    if (document.getElementById('evalStatus')) document.getElementById('evalStatus').value = '';
+    if (document.getElementById('evalScore')) document.getElementById('evalScore').value = '';
+    if (document.getElementById('evalProdi2Rec')) document.getElementById('evalProdi2Rec').value = '';
+    if (document.getElementById('evalNotes')) document.getElementById('evalNotes').value = '';
+    document.querySelectorAll('[id^="rubric_"]').forEach(el => { el.value = ''; });
+  }
+
   function saveRole(role) {
     if (isHydrating) return;
     const id = getId();
-    const targetRole = normalizeRole(role || getRole());
+    const targetRole = normalizeRole(role || activeRole || getRole());
     if (!id || !targetRole) return;
-    activeRole = targetRole;
 
     const scores = {};
     document.querySelectorAll('[id^="rubric_"]').forEach(el => {
@@ -1891,7 +1904,7 @@
       prodi2Rec: document.getElementById('evalProdi2Rec')?.value || '',
       comment: document.getElementById('evalNotes')?.value || '',
       scores,
-      fromSheet: false,
+      source: 'local',
       updatedAt: new Date().toISOString()
     };
     saveAll(all);
@@ -1903,38 +1916,30 @@
     if (!id) return;
     hydrateFromApplicants();
     const targetRole = normalizeRole(role || getRole());
+    activeId = id;
     activeRole = targetRole;
     isHydrating = true;
 
+    clearFormFields();
     const saved = loadAll()?.[id]?.[targetRole];
     if (saved) {
-      if (document.getElementById('evalStatus')) document.getElementById('evalStatus').value = saved.status || '';
-      if (document.getElementById('evalScore')) document.getElementById('evalScore').value = saved.score ?? '';
-      if (document.getElementById('evalProdi2Rec')) document.getElementById('evalProdi2Rec').value = saved.prodi2Rec || '';
-      if (document.getElementById('evalNotes')) document.getElementById('evalNotes').value = saved.comment ?? '';
+      if (document.getElementById('evalStatus') && saved.status) document.getElementById('evalStatus').value = saved.status;
+      if (document.getElementById('evalScore') && saved.score !== undefined) document.getElementById('evalScore').value = saved.score;
+      if (document.getElementById('evalProdi2Rec') && saved.prodi2Rec) document.getElementById('evalProdi2Rec').value = saved.prodi2Rec;
+      if (document.getElementById('evalNotes') && saved.comment !== undefined) document.getElementById('evalNotes').value = saved.comment;
       const rub = parseRubric(saved.scores);
-      document.querySelectorAll('[id^="rubric_"]').forEach(el => {
-        const k = el.id.replace(/^rubric_/, '');
-        if (k in rub) el.value = rub[k];
+      Object.entries(rub).forEach(([k, v]) => {
+        const el = document.getElementById('rubric_' + k);
+        if (el) el.value = v;
       });
     }
     renderPeerSummary(id, targetRole);
-    setTimeout(() => { isHydrating = false; }, 60);
+    setTimeout(() => { isHydrating = false; }, 80);
   }
 
   window.addEventListener('applicants:synced', () => {
-    const all = loadAll();
-    const id = getId();
-    // Tandai draft lokal yang baru disave sebagai tersinkron setelah sync selesai
-    if (id && all[id]) {
-      ['int1', 'int2'].forEach(rk => {
-        if (all[id][rk] && all[id][rk].fromSheet === false) {
-          delete all[id][rk].fromSheet;
-        }
-      });
-      saveAll(all);
-    }
     hydrateFromApplicants();
+    const id = getId();
     if (id) renderPeerSummary(id, getRole());
   });
 
@@ -1943,7 +1948,7 @@
     if (!t || isHydrating) return;
     if (t.id === 'interviewerRole' || t.id === 'evalRole') {
       const nextRole = getRole();
-      setTimeout(() => loadRole(nextRole), 40);
+      setTimeout(() => loadRole(nextRole), 50);
       return;
     }
     if (
@@ -1951,7 +1956,7 @@
       ['evalStatus', 'evalScore', 'evalProdi2Rec', 'evalNotes'].includes(t.id) ||
       t.id?.startsWith('rubric_')
     ) {
-      saveRole(getRole());
+      saveRole(activeRole || getRole());
     }
   });
 
