@@ -1706,6 +1706,12 @@
     return (raw.includes('2') || raw.includes('int2')) ? 'int2' : 'int1';
   };
 
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
   function getScores() {
     const out = {};
     document.querySelectorAll('[id^="rubric_"]').forEach(el => {
@@ -1725,6 +1731,66 @@
     });
   }
 
+  function ensurePeerBox() {
+    let box = document.getElementById('peerEvalComparisonBox');
+    if (box) return box;
+
+    const anchor =
+      document.getElementById('evalNotes')?.closest('div') ||
+      document.getElementById('dosenModal')?.querySelector('form') ||
+      document.getElementById('dosenModal');
+    if (!anchor) return null;
+
+    box = document.createElement('div');
+    box.id = 'peerEvalComparisonBox';
+    box.className = 'mt-4 pt-3 border-t border-slate-200 space-y-2';
+    anchor.parentNode ? anchor.insertAdjacentElement('afterend', box) : anchor.appendChild(box);
+    return box;
+  }
+
+  function renderPeerSummary(id, currentRole) {
+    const box = ensurePeerBox();
+    if (!box || !id) return;
+
+    const appData = loadAll()?.[id] || {};
+    const int1 = appData.int1 || {};
+    const int2 = appData.int2 || {};
+
+    const card = (label, roleKey, d) => {
+      const isMine = roleKey === currentRole;
+      const hasData = d.status || d.score || d.comment || (d.scores && Object.keys(d.scores).length);
+      const rubricText = d.scores && Object.keys(d.scores).length
+        ? Object.entries(d.scores).map(([k, v]) => `${k}: ${v}`).join(' · ')
+        : '-';
+
+      return `
+        <div class="rounded-xl border p-3 text-xs ${isMine ? 'bg-blue-50/60 border-blue-200' : 'bg-slate-50 border-slate-200'}">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-slate-800">${label} ${isMine ? '(Anda)' : '(Rekan)'}</span>
+            <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">
+              ${esc(d.status || 'Belum diisi')}
+            </span>
+          </div>
+          <div class="text-slate-600 mb-1">
+            <strong>Skor:</strong> ${esc(d.score || '-')} &bull; <strong>Prodi 2:</strong> ${esc(d.prodi2Rec || '-')}
+          </div>
+          <div class="text-[11px] text-slate-500 mb-1"><strong>Rubrik:</strong> ${esc(rubricText)}</div>
+          <div class="text-slate-700 whitespace-pre-wrap">${esc(d.comment || 'Belum ada catatan.')}</div>
+        </div>
+      `;
+    };
+
+    box.innerHTML = `
+      <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+        Rekap Penilaian Dua Pewawancara (Saling Terlihat)
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        ${card('Interviewer 1', 'int1', int1)}
+        ${card('Interviewer 2', 'int2', int2)}
+      </div>
+    `;
+  }
+
   function saveRole(role) {
     if (isHydrating) return;
     const id = getId();
@@ -1738,9 +1804,11 @@
       score: document.getElementById('evalScore')?.value || '',
       prodi2Rec: document.getElementById('evalProdi2Rec')?.value || '',
       comment: document.getElementById('evalNotes')?.value || '',
-      scores: getScores()
+      scores: getScores(),
+      updatedAt: new Date().toISOString()
     };
     saveAll(all);
+    renderPeerSummary(id, targetRole);
   }
 
   function loadRole(role) {
@@ -1766,6 +1834,7 @@
     }
 
     if (typeof updateRubricTotal === 'function') updateRubricTotal();
+    renderPeerSummary(id, targetRole);
     setTimeout(() => { isHydrating = false; }, 60);
   }
 
