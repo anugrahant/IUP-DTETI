@@ -1685,11 +1685,11 @@
     // Init
     lucide.createIcons();
   </script>
- <script>
+<script>
 (function () {
   const KEY = 'dosen_eval_per_role_v1';
   let isHydrating = false;
-  let activeRole = 'int1';
+  let activeRole = null;
   let activeId = '';
 
   const loadAll = () => {
@@ -1710,21 +1710,11 @@
     }
   }
 
-  function getApplicantsList() {
-    if (Array.isArray(window.applicants)) return window.applicants;
-    try {
-      if (typeof applicants !== 'undefined' && Array.isArray(applicants)) {
-        window.applicants = applicants;
-        return applicants;
-      }
-    } catch {}
-    return [];
-  }
-
   function normalizeRole(val) {
-    const s = String(val || '').toLowerCase().trim();
+    const s = String(val ?? '').toLowerCase().trim();
     if (s === '2' || s === 'int2' || s.includes('interviewer 2') || s.includes('slot 2')) return 'int2';
-    return 'int1';
+    if (s === '1' || s === 'int1' || s.includes('interviewer 1') || s.includes('slot 1')) return 'int1';
+    return null;
   }
 
   function getRoleEl() {
@@ -1735,16 +1725,46 @@
     );
   }
 
-  function getRole() {
+  function getServerOrUiRole() {
+    const modal = document.getElementById('dosenModal');
+    const fromServer = normalizeRole(
+      modal?.dataset?.activeSlot ||
+      modal?.dataset?.slot ||
+      window.currentEvalSlot ||
+      window.activeEvalSlot
+    );
+    if (fromServer) return fromServer;
+
     const el = getRoleEl();
     if (el) {
       const txt = el.options?.[el.selectedIndex]?.text || '';
-      return normalizeRole(`${el.value || ''} ${txt}`);
+      const fromEl = normalizeRole(el.value) || normalizeRole(txt);
+      if (fromEl) return fromEl;
     }
-    const modal = document.getElementById('dosenModal');
-    const dsSlot = modal?.dataset?.activeSlot || modal?.dataset?.slot || window.currentEvalSlot || window.activeSlot;
-    if (dsSlot === '1' || dsSlot === '2') return normalizeRole(dsSlot);
     return activeRole || 'int1';
+  }
+
+  function syncRoleSelectTo(role) {
+    const el = getRoleEl();
+    if (!el) return;
+    const targetVal = role === 'int2' ? '2' : '1';
+    const optByVal = Array.from(el.options || []).find(o => normalizeRole(o.value) === role);
+    if (optByVal) {
+      el.value = optByVal.value;
+    } else if (el.value !== targetVal && Array.from(el.options || []).some(o => o.value === targetVal)) {
+      el.value = targetVal;
+    }
+  }
+
+  function getApplicantsList() {
+    if (Array.isArray(window.applicants)) return window.applicants;
+    try {
+      if (typeof applicants !== 'undefined' && Array.isArray(applicants)) {
+        window.applicants = applicants;
+        return applicants;
+      }
+    } catch {}
+    return [];
   }
 
   function hasAnyEval(d) {
@@ -1783,14 +1803,14 @@
 
       if (hasAnyEval(sheetInt1)) {
         const cur1 = all[id].int1;
-        if (!cur1 || cur1.source === 'sheet' || cur1.comment === sheetInt1.comment) {
+        if (!cur1 || cur1.source === 'sheet') {
           all[id].int1 = sheetInt1;
           changed = true;
         }
       }
       if (hasAnyEval(sheetInt2)) {
         const cur2 = all[id].int2;
-        if (!cur2 || cur2.source === 'sheet' || cur2.comment === sheetInt2.comment) {
+        if (!cur2 || cur2.source === 'sheet') {
           all[id].int2 = sheetInt2;
           changed = true;
         }
@@ -1800,7 +1820,7 @@
     if (changed) saveAll(all);
   }
 
-  const getId = () => String(document.getElementById('evalId')?.value || '');
+  const getId = () => String(document.getElementById('evalId')?.value || activeId || '');
 
   function esc(str) {
     return String(str ?? '').replace(/[&<>"']/g, m => ({
@@ -1872,7 +1892,7 @@
     document.getElementById('btnRefreshPeerEval')?.addEventListener('click', async () => {
       if (typeof syncAllFromGas === 'function') await syncAllFromGas('dosen', true);
       hydrateFromApplicants();
-      renderPeerSummary(id, getRole());
+      renderPeerSummary(id, getServerOrUiRole());
     });
   }
 
@@ -1887,7 +1907,7 @@
   function saveRole(role) {
     if (isHydrating) return;
     const id = getId();
-    const targetRole = normalizeRole(role || activeRole || getRole());
+    const targetRole = normalizeRole(role) || activeRole || getServerOrUiRole();
     if (!id || !targetRole) return;
 
     const scores = {};
@@ -1915,14 +1935,17 @@
     const id = getId();
     if (!id) return;
     hydrateFromApplicants();
-    const targetRole = normalizeRole(role || getRole());
+
+    const targetRole = normalizeRole(role) || getServerOrUiRole();
     activeId = id;
     activeRole = targetRole;
     isHydrating = true;
 
+    syncRoleSelectTo(targetRole);
     clearFormFields();
+
     const saved = loadAll()?.[id]?.[targetRole];
-    if (saved) {
+    if (saved && hasAnyEval(saved)) {
       if (document.getElementById('evalStatus') && saved.status) document.getElementById('evalStatus').value = saved.status;
       if (document.getElementById('evalScore') && saved.score !== undefined) document.getElementById('evalScore').value = saved.score;
       if (document.getElementById('evalProdi2Rec') && saved.prodi2Rec) document.getElementById('evalProdi2Rec').value = saved.prodi2Rec;
@@ -1933,22 +1956,34 @@
         if (el) el.value = v;
       });
     }
+
     renderPeerSummary(id, targetRole);
     setTimeout(() => { isHydrating = false; }, 80);
   }
 
+  window.addEventListener('eval:slot-claimed', (e) => {
+    const slotRole = normalizeRole(e.detail?.slot);
+    if (e.detail?.id) activeId = String(e.detail.id);
+    if (slotRole) {
+      const modal = document.getElementById('dosenModal');
+      if (modal) modal.dataset.activeSlot = slotRole === 'int2' ? '2' : '1';
+      window.currentEvalSlot = slotRole === 'int2' ? '2' : '1';
+      loadRole(slotRole);
+    }
+  });
+
   window.addEventListener('applicants:synced', () => {
     hydrateFromApplicants();
     const id = getId();
-    if (id) renderPeerSummary(id, getRole());
+    if (id) renderPeerSummary(id, activeRole || getServerOrUiRole());
   });
 
   document.addEventListener('change', (e) => {
     const t = e.target;
     if (!t || isHydrating) return;
     if (t.id === 'interviewerRole' || t.id === 'evalRole') {
-      const nextRole = getRole();
-      setTimeout(() => loadRole(nextRole), 50);
+      const nextRole = normalizeRole(t.value) || normalizeRole(t.options?.[t.selectedIndex]?.text) || 'int1';
+      setTimeout(() => loadRole(nextRole), 40);
       return;
     }
     if (
@@ -1956,7 +1991,7 @@
       ['evalStatus', 'evalScore', 'evalProdi2Rec', 'evalNotes'].includes(t.id) ||
       t.id?.startsWith('rubric_')
     ) {
-      saveRole(activeRole || getRole());
+      saveRole(activeRole || getServerOrUiRole());
     }
   });
 
@@ -1964,7 +1999,7 @@
   if (typeof origOpen === 'function') {
     window.openDosenModal = async function () {
       const res = await origOpen.apply(this, arguments);
-      setTimeout(() => loadRole(getRole()), 140);
+      setTimeout(() => loadRole(getServerOrUiRole()), 140);
       return res;
     };
   }
