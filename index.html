@@ -1317,14 +1317,22 @@
           String(a.evalRubric2 ?? '').trim()
         );
       }
+      const hasExplicit1 = Boolean(
+        String(a.evalScore1 ?? '').trim() ||
+        String(a.evalStatus1 ?? '').trim() ||
+        String(a.evalNotes1 ?? '').trim() ||
+        String(a.evalRubric1 ?? '').trim()
+      );
+      if (hasExplicit1) return true;
+      const hasAnySlot2 = hasEvalData_(a, '2');
+      if (hasAnySlot2) return false;
       return Boolean(
-        String(a.evalScore1 ?? a.evalScore ?? '').trim() ||
-        String(a.evalStatus1 ?? a.evalStatus ?? '').trim() ||
-        String(a.evalNotes1 ?? a.evalNotes ?? '').trim() ||
-        String(a.evalRubric1 ?? a.evalRubric ?? '').trim()
+        String(a.evalScore ?? '').trim() ||
+        String(a.evalStatus ?? '').trim() ||
+        String(a.evalNotes ?? '').trim() ||
+        String(a.evalRubric ?? '').trim()
       );
     }
-
     function buildPeerEvalSummaryHtml_(a, claimedSlot) {
       const has1 = hasEvalData_(a, '1');
       const has2 = hasEvalData_(a, '2');
