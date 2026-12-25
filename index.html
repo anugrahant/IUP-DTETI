@@ -1743,322 +1743,83 @@
   </script>
 <script>
 (function () {
-  const KEY = 'dosen_eval_per_role_v1';
-  let isHydrating = false;
-  let activeRole = null;
-  let activeId = '';
-
-  const loadAll = () => {
-    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
-  };
-  const saveAll = (d) => {
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
-  };
-
-  function parseRubric(raw) {
-    if (!raw) return {};
-    if (typeof raw === 'object') return raw;
-    try {
-      const obj = JSON.parse(raw);
-      return (obj && typeof obj === 'object') ? obj : {};
-    } catch {
-      return {};
-    }
-  }
-
-  function normalizeRole(val) {
-    const s = String(val ?? '').toLowerCase().trim();
-    if (s === '2' || s === 'int2' || s.includes('interviewer 2') || s.includes('slot 2')) return 'int2';
-    if (s === '1' || s === 'int1' || s.includes('interviewer 1') || s.includes('slot 1')) return 'int1';
-    return null;
-  }
-
-  function getRoleEl() {
-    return (
-      document.getElementById('interviewerRole') ||
-      document.getElementById('evalRole') ||
-      document.querySelector('[name="interviewerRole"], [name="evalRole"]')
-    );
-  }
-
-  function getServerOrUiRole() {
+  function getActiveSlot() {
     const modal = document.getElementById('dosenModal');
-    const fromServer = normalizeRole(
+    const raw =
+      window.currentEvalSlot ||
+      window.activeEvalSlot ||
       modal?.dataset?.activeSlot ||
       modal?.dataset?.slot ||
-      window.currentEvalSlot ||
-      window.activeEvalSlot
-    );
-    if (fromServer) return fromServer;
-
-    const el = getRoleEl();
-    if (el) {
-      const txt = el.options?.[el.selectedIndex]?.text || '';
-      const fromEl = normalizeRole(el.value) || normalizeRole(txt);
-      if (fromEl) return fromEl;
-    }
-    return activeRole || 'int1';
+      document.getElementById('evalSlot')?.value ||
+      '';
+    const s = String(raw).trim();
+    return s === '2' || s === 'int2' ? '2' : (s === '1' || s === 'int1' ? '1' : '');
   }
 
-  function syncRoleSelectTo(role) {
-    const el = getRoleEl();
-    if (!el) return;
-    const targetVal = role === 'int2' ? '2' : '1';
-    const optByVal = Array.from(el.options || []).find(o => normalizeRole(o.value) === role);
-    if (optByVal) {
-      el.value = optByVal.value;
-    } else if (el.value !== targetVal && Array.from(el.options || []).some(o => o.value === targetVal)) {
-      el.value = targetVal;
-    }
-  }
+  function applySlotIsolationToForm(applicant, slot) {
+    if (!applicant || !slot) return;
+    const isSlot2 = slot === '2';
 
-  function getApplicantsList() {
-    if (Array.isArray(window.applicants)) return window.applicants;
+    const score = isSlot2 ? (applicant.evalScore2 ?? '') : (applicant.evalScore1 ?? applicant.evalScore ?? '');
+    const status = isSlot2 ? (applicant.evalStatus2 ?? '') : (applicant.evalStatus1 ?? applicant.evalStatus ?? '');
+    const prodi2Rec = isSlot2 ? (applicant.evalProdi2Rec2 ?? '') : (applicant.evalProdi2Rec1 ?? applicant.evalProdi2Rec ?? '');
+    const notes = isSlot2 ? (applicant.evalNotes2 ?? '') : (applicant.evalNotes1 ?? applicant.evalNotes ?? '');
+    const rubricRaw = isSlot2 ? (applicant.evalRubric2 ?? '') : (applicant.evalRubric1 ?? applicant.evalRubric ?? '');
+
+    const scoreEl = document.getElementById('evalScore');
+    const statusEl = document.getElementById('evalStatus');
+    const prodi2El = document.getElementById('evalProdi2Rec');
+    const notesEl = document.getElementById('evalNotes');
+    const slotEl = document.getElementById('evalSlot');
+
+    if (slotEl) slotEl.value = slot;
+    if (scoreEl) scoreEl.value = score;
+    if (statusEl) statusEl.value = status || (isSlot2 ? '' : 'Direkomendasikan');
+    if (prodi2El) prodi2El.value = prodi2Rec;
+    if (notesEl) notesEl.value = notes;
+
+    let rubric = {};
     try {
-      if (typeof applicants !== 'undefined' && Array.isArray(applicants)) {
-        window.applicants = applicants;
-        return applicants;
-      }
-    } catch {}
-    return [];
-  }
+      rubric = rubricRaw ? (typeof rubricRaw === 'string' ? JSON.parse(rubricRaw) : rubricRaw) : {};
+    } catch (_) {}
 
-  function hasAnyEval(d) {
-    if (!d) return false;
-    const rub = parseRubric(d.scores);
-    return Boolean(d.status || d.score || d.prodi2Rec || d.comment || Object.keys(rub).length);
-  }
-
-  function hydrateFromApplicants() {
-    const list = getApplicantsList();
-    if (!list.length) return;
-    const all = loadAll();
-    let changed = false;
-
-    list.forEach(a => {
-      if (!a || a.id === undefined || a.id === null) return;
-      const id = String(a.id);
-      all[id] = all[id] || {};
-
-      const sheetInt1 = {
-        status: a.evalStatus1 || a.evalStatus || '',
-        score: a.evalScore1 || a.evalScore || '',
-        prodi2Rec: a.evalProdi2Rec1 || a.evalProdi2Rec || '',
-        comment: a.evalNotes1 || a.evalNotes || '',
-        scores: parseRubric(a.evalRubric1 || a.evalRubric),
-        source: 'sheet'
-      };
-      const sheetInt2 = {
-        status: a.evalStatus2 || '',
-        score: a.evalScore2 || '',
-        prodi2Rec: a.evalProdi2Rec2 || '',
-        comment: a.evalNotes2 || '',
-        scores: parseRubric(a.evalRubric2),
-        source: 'sheet'
-      };
-
-      if (hasAnyEval(sheetInt1)) {
-        const cur1 = all[id].int1;
-        if (!cur1 || cur1.source === 'sheet') {
-          all[id].int1 = sheetInt1;
-          changed = true;
-        }
-      }
-      if (hasAnyEval(sheetInt2)) {
-        const cur2 = all[id].int2;
-        if (!cur2 || cur2.source === 'sheet') {
-          all[id].int2 = sheetInt2;
-          changed = true;
-        }
-      }
+    document.querySelectorAll('[id^="rubric_"]').forEach((sel) => {
+      const key = sel.id.replace(/^rubric_/, '');
+      sel.value = rubric && rubric[key] != null ? String(rubric[key]) : '';
     });
 
-    if (changed) saveAll(all);
-  }
-
-  const getId = () => String(document.getElementById('evalId')?.value || activeId || '');
-
-  function esc(str) {
-    return String(str ?? '').replace(/[&<>"']/g, m => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
-  }
-
-  function ensurePeerBox() {
-    let box = document.getElementById('peerEvalComparisonBox');
-    if (box) return box;
-    const anchor =
-      document.getElementById('evalNotes')?.closest('div') ||
-      document.getElementById('dosenModal')?.querySelector('form') ||
-      document.getElementById('dosenModal');
-    if (!anchor) return null;
-    box = document.createElement('div');
-    box.id = 'peerEvalComparisonBox';
-    box.className = 'mt-4 pt-3 border-t border-slate-200 space-y-2';
-    anchor.parentNode ? anchor.insertAdjacentElement('afterend', box) : anchor.appendChild(box);
-    return box;
-  }
-
-  function renderPeerSummary(id, currentRole) {
-    const box = ensurePeerBox();
-    if (!box || !id) return;
-
-    const appData = loadAll()?.[id] || {};
-    const int1 = appData.int1 || {};
-    const int2 = appData.int2 || {};
-
-    const card = (label, roleKey, d) => {
-      const isMine = roleKey === currentRole;
-      const rub = parseRubric(d.scores);
-      const rubricText = Object.keys(rub).length
-        ? Object.entries(rub).map(([k, v]) => `${k}: ${v}`).join(' · ')
-        : '-';
-      return `
-        <div class="rounded-xl border p-3 text-xs ${isMine ? 'bg-blue-50/60 border-blue-200' : 'bg-slate-50 border-slate-200'}">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="font-bold text-slate-800">${label} ${isMine ? '(Anda)' : '(Rekan)'}</span>
-            <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">
-              ${esc(d.status || 'Belum diisi')}
-            </span>
-          </div>
-          <div class="text-slate-600 mb-1">
-            <strong>Skor:</strong> ${esc(d.score || '-')} &bull; <strong>Prodi 2:</strong> ${esc(d.prodi2Rec || '-')}
-          </div>
-          <div class="text-[11px] text-slate-500 mb-1"><strong>Rubrik:</strong> ${esc(rubricText)}</div>
-          <div class="text-slate-700 whitespace-pre-wrap">${esc(d.comment || 'Belum ada catatan.')}</div>
-        </div>
-      `;
-    };
-
-    box.innerHTML = `
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-          Rekap Penilaian Dua Pewawancara (Saling Terlihat)
-        </span>
-        <button type="button" id="btnRefreshPeerEval" class="text-[11px] font-semibold text-blue-700 hover:underline">
-          Muat Ulang dari Sheets
-        </button>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        ${card('Interviewer 1', 'int1', int1)}
-        ${card('Interviewer 2', 'int2', int2)}
-      </div>
-    `;
-
-    document.getElementById('btnRefreshPeerEval')?.addEventListener('click', async () => {
-      if (typeof syncAllFromGas === 'function') await syncAllFromGas('dosen', true);
-      hydrateFromApplicants();
-      renderPeerSummary(id, getServerOrUiRole());
-    });
-  }
-
-  function clearFormFields() {
-    if (document.getElementById('evalStatus')) document.getElementById('evalStatus').value = '';
-    if (document.getElementById('evalScore')) document.getElementById('evalScore').value = '';
-    if (document.getElementById('evalProdi2Rec')) document.getElementById('evalProdi2Rec').value = '';
-    if (document.getElementById('evalNotes')) document.getElementById('evalNotes').value = '';
-    document.querySelectorAll('[id^="rubric_"]').forEach(el => { el.value = ''; });
-  }
-
-  function saveRole(role) {
-    if (isHydrating) return;
-    const id = getId();
-    const targetRole = normalizeRole(role) || activeRole || getServerOrUiRole();
-    if (!id || !targetRole) return;
-
-    const scores = {};
-    document.querySelectorAll('[id^="rubric_"]').forEach(el => {
-      const k = el.id.replace(/^rubric_/, '');
-      if (el.value !== '') scores[k] = el.value;
-    });
-
-    const all = loadAll();
-    all[id] = all[id] || {};
-    all[id][targetRole] = {
-      status: document.getElementById('evalStatus')?.value || '',
-      score: document.getElementById('evalScore')?.value || '',
-      prodi2Rec: document.getElementById('evalProdi2Rec')?.value || '',
-      comment: document.getElementById('evalNotes')?.value || '',
-      scores,
-      source: 'local',
-      updatedAt: new Date().toISOString()
-    };
-    saveAll(all);
-    renderPeerSummary(id, targetRole);
-  }
-
-  function loadRole(role) {
-    const id = getId();
-    if (!id) return;
-    hydrateFromApplicants();
-
-    const targetRole = normalizeRole(role) || getServerOrUiRole();
-    activeId = id;
-    activeRole = targetRole;
-    isHydrating = true;
-
-    syncRoleSelectTo(targetRole);
-    clearFormFields();
-
-    const saved = loadAll()?.[id]?.[targetRole];
-    if (saved && hasAnyEval(saved)) {
-      if (document.getElementById('evalStatus') && saved.status) document.getElementById('evalStatus').value = saved.status;
-      if (document.getElementById('evalScore') && saved.score !== undefined) document.getElementById('evalScore').value = saved.score;
-      if (document.getElementById('evalProdi2Rec') && saved.prodi2Rec) document.getElementById('evalProdi2Rec').value = saved.prodi2Rec;
-      if (document.getElementById('evalNotes') && saved.comment !== undefined) document.getElementById('evalNotes').value = saved.comment;
-      const rub = parseRubric(saved.scores);
-      Object.entries(rub).forEach(([k, v]) => {
-        const el = document.getElementById('rubric_' + k);
-        if (el) el.value = v;
-      });
+    if (typeof updateRubricTotal === 'function') {
+      try { updateRubricTotal(); } catch (_) {}
     }
-
-    renderPeerSummary(id, targetRole);
-    setTimeout(() => { isHydrating = false; }, 80);
   }
 
-  window.addEventListener('eval:slot-claimed', (e) => {
-    const slotRole = normalizeRole(e.detail?.slot);
-    if (e.detail?.id) activeId = String(e.detail.id);
-    if (slotRole) {
-      const modal = document.getElementById('dosenModal');
-      if (modal) modal.dataset.activeSlot = slotRole === 'int2' ? '2' : '1';
-      window.currentEvalSlot = slotRole === 'int2' ? '2' : '1';
-      loadRole(slotRole);
-    }
+  window.addEventListener('eval:slot-claimed', (ev) => {
+    const detail = ev?.detail || {};
+    const slot = String(detail.slot || '').trim() === '2' ? '2' : '1';
+    window.currentEvalSlot = slot;
+    window.activeEvalSlot = slot;
+
+    const modal = document.getElementById('dosenModal');
+    if (modal) modal.dataset.activeSlot = slot;
+
+    const id = Number(detail.id || document.getElementById('evalId')?.value || 0);
+    const list = Array.isArray(window.applicants) ? window.applicants : (typeof applicants !== 'undefined' ? applicants : []);
+    const applicant = list.find((x) => Number(x.id) === id);
+    setTimeout(() => applySlotIsolationToForm(applicant, slot), 0);
   });
 
-  window.addEventListener('applicants:synced', () => {
-    hydrateFromApplicants();
-    const id = getId();
-    if (id) renderPeerSummary(id, activeRole || getServerOrUiRole());
-  });
-
-  document.addEventListener('change', (e) => {
-    const t = e.target;
-    if (!t || isHydrating) return;
-    if (t.id === 'interviewerRole' || t.id === 'evalRole') {
-      const nextRole = normalizeRole(t.value) || normalizeRole(t.options?.[t.selectedIndex]?.text) || 'int1';
-      setTimeout(() => loadRole(nextRole), 40);
-      return;
-    }
-    if (
-      t.closest('#dosenModal, [id*="Modal"]') ||
-      ['evalStatus', 'evalScore', 'evalProdi2Rec', 'evalNotes'].includes(t.id) ||
-      t.id?.startsWith('rubric_')
-    ) {
-      saveRole(activeRole || getServerOrUiRole());
-    }
-  });
-
-  const origOpen = window.openDosenModal;
-  if (typeof origOpen === 'function') {
-    window.openDosenModal = async function () {
-      const res = await origOpen.apply(this, arguments);
-      setTimeout(() => loadRole(getServerOrUiRole()), 140);
-      return res;
-    };
-  }
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function (input, init) {
+    try {
+      if (init && typeof init.body === 'string' && init.body.includes('"action":"saveEval"')) {
+        const bodyObj = JSON.parse(init.body);
+        const slot = getActiveSlot() || String(bodyObj.slot || '1');
+        bodyObj.slot = slot === '2' ? '2' : '1';
+        init = Object.assign({}, init, { body: JSON.stringify(bodyObj) });
+      }
+    } catch (_) {}
+    return origFetch(input, init);
+  };
 })();
 </script>
 </body>
