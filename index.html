@@ -1307,9 +1307,27 @@
       }
     });
 
+   function hasEvalData_(a, slot) {
+      if (!a) return false;
+      if (String(slot) === '2') {
+        return Boolean(
+          String(a.evalScore2 ?? '').trim() ||
+          String(a.evalStatus2 ?? '').trim() ||
+          String(a.evalNotes2 ?? '').trim() ||
+          String(a.evalRubric2 ?? '').trim()
+        );
+      }
+      return Boolean(
+        String(a.evalScore1 ?? a.evalScore ?? '').trim() ||
+        String(a.evalStatus1 ?? a.evalStatus ?? '').trim() ||
+        String(a.evalNotes1 ?? a.evalNotes ?? '').trim() ||
+        String(a.evalRubric1 ?? a.evalRubric ?? '').trim()
+      );
+    }
+
     function buildPeerEvalSummaryHtml_(a, claimedSlot) {
-      const has1 = Boolean(a.evalStatus1 || a.evalScore1 || a.evalNotes1 || a.evalRubric1 || a.evalStatus || a.evalScore || a.evalNotes || a.evalRubric);
-      const has2 = Boolean(a.evalStatus2 || a.evalScore2 || a.evalNotes2 || a.evalRubric2);
+      const has1 = hasEvalData_(a, '1');
+      const has2 = hasEvalData_(a, '2');
 
       const fmtRubric = (raw) => {
         if (!raw) return '-';
@@ -1325,7 +1343,7 @@
       const card = (label, slotNum, active, data, hasData) => `
         <div class="p-3 rounded-xl border ${active ? 'border-ugm-blue bg-blue-50/60' : 'border-slate-200 bg-slate-50'} space-y-1 text-xs">
           <div class="flex items-center justify-between font-bold text-ugm-navy">
-            <span>${label}</span>
+            <span>${label} ${hasData ? '🔒' : ''}</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] ${active ? 'bg-ugm-blue text-white' : 'bg-slate-200 text-slate-700'}">Slot ${slotNum}</span>
           </div>
           ${hasData ? `
@@ -1340,7 +1358,7 @@
 
       return `
         <div class="mt-3 pt-3 border-t border-slate-200 space-y-2">
-          <div class="text-xs font-bold text-ugm-navy uppercase tracking-wide">Rekap Saling Intip Penilaian</div>
+          <div class="text-xs font-bold text-ugm-navy uppercase tracking-wide">Rekap Saling Intip Penilaian (Baca Saja)</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             ${card('Interviewer 1', '1', String(claimedSlot) === '1', {
               status: a.evalStatus1 || a.evalStatus,
@@ -1359,6 +1377,38 @@
           </div>
         </div>
       `;
+    }
+
+    function setDosenFormLocked_(locked, reasonText) {
+      const formIds = ['evalScore', 'evalStatus', 'evalProdi2Rec', 'evalNotes'];
+      formIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = Boolean(locked);
+      });
+      document.querySelectorAll('#rubricFields select, #rubricFields input').forEach(el => {
+        el.disabled = Boolean(locked);
+      });
+      const saveBtn = document.getElementById('saveEvalBtn');
+      if (saveBtn) {
+        saveBtn.disabled = Boolean(locked);
+        saveBtn.classList.toggle('opacity-50', Boolean(locked));
+        saveBtn.classList.toggle('cursor-not-allowed', Boolean(locked));
+        saveBtn.textContent = locked ? 'Terkunci (Sudah Dinilai)' : 'Simpan Penilaian';
+      }
+      const noticeId = 'evalLockNotice';
+      let notice = document.getElementById(noticeId);
+      if (locked) {
+        if (!notice) {
+          notice = document.createElement('div');
+          notice.id = noticeId;
+          notice.className = 'mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold';
+          const saveBtnParent = saveBtn?.parentElement;
+          if (saveBtnParent) saveBtnParent.prepend(notice);
+        }
+        notice.textContent = reasonText || 'Slot ini sudah terisi dan dikunci agar tidak tertimpa interviewer lain.';
+      } else if (notice) {
+        notice.remove();
+      }
     }
 
     async function openDosenModal(id) {
@@ -1386,6 +1436,7 @@
       if (modalEl) {
         delete modalEl.dataset.activeSlot;
         delete modalEl.dataset.slot;
+        delete modalEl.dataset.lockedSlot;
       }
       if (idEl) idEl.value = a.id;
       if (slotEl) slotEl.value = '1';
@@ -1394,6 +1445,7 @@
       if (prodi2El) prodi2El.value = '';
       if (notesEl) notesEl.value = '';
       document.getElementById('rubricFields').innerHTML = '';
+      setDosenFormLocked_(false, '');
 
       const canOpen = await claimInterviewerSlot(a.id);
       if (!canOpen) return;
@@ -1417,6 +1469,8 @@
       if (slotEl) slotEl.value = claimedSlot;
 
       const isSlot2 = claimedSlot === '2';
+      const slotAlreadySaved = hasEvalData_(a, claimedSlot);
+
       const slotScore = isSlot2 ? (a.evalScore2 ?? '') : (a.evalScore1 ?? a.evalScore ?? '');
       const slotStatus = isSlot2
         ? (a.evalStatus2 ?? '')
@@ -1428,7 +1482,7 @@
       const slotRubricRaw = isSlot2 ? (a.evalRubric2 ?? '') : (a.evalRubric1 ?? a.evalRubric ?? '');
 
       document.getElementById('modalDosenName').textContent = a.nama;
-      document.getElementById('modalDosenSub').textContent = `${a.sma} • Pilihan 1: ${a.prodi1}${a.prodi2 && a.prodi2 !== '-' ? ' • Pilihan 2: ' + a.prodi2 : ''} • WA: ${a.wa} • Slot Interviewer ${claimedSlot}`;
+      document.getElementById('modalDosenSub').textContent = `${a.sma} • Pilihan 1: ${a.prodi1}${a.prodi2 && a.prodi2 !== '-' ? ' • Pilihan 2: ' + a.prodi2 : ''} • WA: ${a.wa} • Slot Interviewer ${claimedSlot}${slotAlreadySaved ? ' (TERKUNCI)' : ''}`;
       if (scoreEl) scoreEl.value = slotScore;
       if (statusEl) statusEl.value = slotStatus;
       if (prodi2El) prodi2El.value = slotProdi2Rec;
@@ -1479,33 +1533,27 @@
         ${buildPeerEvalSummaryHtml_(a, claimedSlot)}
       `;
 
+      if (slotAlreadySaved) {
+        if (modalEl) modalEl.dataset.lockedSlot = claimedSlot;
+        setDosenFormLocked_(
+          true,
+          `Penilaian Interviewer ${claimedSlot} sudah tersimpan dan dikunci. Anda tetap bisa membaca hasil kedua interviewer di rekap bawah.`
+        );
+      }
+
       modalEl?.classList.remove('hidden');
       lucide.createIcons();
 
       window.dispatchEvent(new CustomEvent('eval:slot-claimed', {
-        detail: { id: a.id, slot: claimedSlot }
+        detail: { id: a.id, slot: claimedSlot, locked: slotAlreadySaved }
       }));
     }
 
     async function saveDosenEvaluation(e) {
       e.preventDefault();
 
-      const konfirmasi = confirm('Apakah Bapak/Ibu sudah menuliskan Nama pada Catatan Pewawancara?');
-      if (!konfirmasi) {
-        const notesEl = document.getElementById('evalNotes');
-        if (notesEl) notesEl.focus();
-        return;
-      }
-
-      const konfirmasi2 = confirm('Mohon dicek kembali untuk menuliskan nama Bapak/Ibu pada kolom catatan pewawancara. Lanjutkan simpan?');
-      if (!konfirmasi2) {
-        const notesEl = document.getElementById('evalNotes');
-        if (notesEl) notesEl.focus();
-        return;
-      }
-
       const id = Number(document.getElementById('evalId').value);
-      const a = applicants.find(x => Number(x.id) === id);
+      let a = applicants.find(x => Number(x.id) === id);
       if (!a) return;
 
       const modalEl = document.getElementById('dosenModal');
@@ -1517,6 +1565,31 @@
         document.getElementById('evalSlot')?.value ||
         '1';
       const slot = String(rawSlot).trim() === '2' ? '2' : '1';
+
+      if (typeof syncAllFromGas === 'function') {
+        try {
+          await syncAllFromGas('dosen', true);
+          a = applicants.find(x => Number(x.id) === id) || a;
+        } catch (_) {}
+      }
+
+      if (hasEvalData_(a, slot) || modalEl?.dataset?.lockedSlot === slot) {
+        setDosenFormLocked_(true, `Slot Interviewer ${slot} sudah terisi dan dikunci.`);
+        showToast(`Slot Interviewer ${slot} sudah dikunci, tidak bisa diubah.`);
+        return;
+      }
+
+      const konfirmasi = confirm('Apakah Bapak/Ibu sudah menuliskan Nama pada Catatan Pewawancara?');
+      if (!konfirmasi) {
+        document.getElementById('evalNotes')?.focus();
+        return;
+      }
+
+      const konfirmasi2 = confirm('Mohon dicek kembali untuk menuliskan nama Bapak/Ibu pada kolom catatan pewawancara. Lanjutkan simpan?');
+      if (!konfirmasi2) {
+        document.getElementById('evalNotes')?.focus();
+        return;
+      }
 
       const rubricData = {};
       RUBRIC_CRITERIA.forEach(c => {
@@ -1557,16 +1630,11 @@
           a.evalNotes2 = payload.evalNotes;
           a.evalRubric2 = payload.evalRubric;
         } else {
-          a.evalScore = payload.evalScore;
-          a.evalStatus = payload.evalStatus;
-          a.evalProdi2Rec = payload.evalProdi2Rec;
-          a.evalNotes = payload.evalNotes;
-          a.evalRubric = payload.evalRubric;
-          a.evalScore1 = payload.evalScore;
-          a.evalStatus1 = payload.evalStatus;
-          a.evalProdi2Rec1 = payload.evalProdi2Rec;
-          a.evalNotes1 = payload.evalNotes;
-          a.evalRubric1 = payload.evalRubric;
+          a.evalScore = a.evalScore1 = payload.evalScore;
+          a.evalStatus = a.evalStatus1 = payload.evalStatus;
+          a.evalProdi2Rec = a.evalProdi2Rec1 = payload.evalProdi2Rec;
+          a.evalNotes = a.evalNotes1 = payload.evalNotes;
+          a.evalRubric = a.evalRubric1 = payload.evalRubric;
         }
 
         try {
@@ -1587,6 +1655,7 @@
         if (modalEl) {
           delete modalEl.dataset.activeSlot;
           delete modalEl.dataset.slot;
+          delete modalEl.dataset.lockedSlot;
         }
 
         if (typeof syncAllFromGas === 'function') {
@@ -1596,10 +1665,11 @@
 
         closeModal('dosenModal');
         renderDosenCards();
-        showToast(`Penilaian Interviewer ${slot} untuk ${a.nama} tersimpan ke Google Sheets!`);
+        showToast(`Penilaian Interviewer ${slot} untuk ${a.nama} tersimpan & terkunci!`);
       } catch (ex) {
         showToast('Gagal terhubung ke Google Sheets.');
       } finally {
+        setDosenFormLocked_(false, '');
         btn.disabled = false;
         btn.textContent = 'Simpan Penilaian';
       }
@@ -1609,7 +1679,7 @@
       const total = applicants.length;
       const verif = applicants.filter(a => a.verif === 'Terverifikasi').length;
       const scheduled = applicants.filter(a => a.jadwal).length;
-      const evaluated = applicants.filter(a => a.evalStatus || a.evalStatus1 || a.evalStatus2).length;
+      const evaluated = applicants.filter(a => hasEvalData_(a, '1') || hasEvalData_(a, '2')).length;
 
       document.getElementById('adminKpi').innerHTML = [
         ['Total Pelamar', total, 'users', 'text-ugm-navy'],
@@ -1636,8 +1706,8 @@
       const rows = sortApplicants(applicants.filter(a => !q || a.nama.toLowerCase().includes(q) || a.email.toLowerCase().includes(q) || a.sma.toLowerCase().includes(q)), sortMode);
       document.getElementById('adminTableBody').innerHTML = rows.map(a => {
         const vb = a.verif === 'Terverifikasi' ? 'badge-ok' : a.verif === 'Perlu Revisi' ? 'badge-miss' : 'badge-warn';
-        const int1Summary = (a.evalScore1 || a.evalScore) ? `Int 1: ${a.evalScore1 || a.evalScore} (${a.evalStatus1 || a.evalStatus || '-'})` : '';
-        const int2Summary = (a.evalScore2 || a.evalStatus2) ? `Int 2: ${a.evalScore2 || '-'} (${a.evalStatus2 || '-'})` : '';
+        const int1Summary = hasEvalData_(a, '1') ? `Int 1: ${a.evalScore1 || a.evalScore || '-'} (${a.evalStatus1 || a.evalStatus || '-'})` : '';
+        const int2Summary = hasEvalData_(a, '2') ? `Int 2: ${a.evalScore2 || '-'} (${a.evalStatus2 || '-'})` : '';
         const evalText = [int1Summary, int2Summary].filter(Boolean).join(' • ');
         return `
           <tr class="hover:bg-slate-50">
@@ -1661,8 +1731,7 @@
           </tr>
         `;
       }).join('');
-    }
-    function openAdminModal(id) {
+    }    function openAdminModal(id) {
   const a = applicants.find(x => x.id === id);
   if (!a) return;
   document.getElementById('editAdminId').value = a.id;
