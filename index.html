@@ -634,7 +634,17 @@
     let applicants = [];
 
     function getGsheetUrl() {
-      return (localStorage.getItem('iup_dteti_gsheet_url') || DEFAULT_GSHEET_URL).trim();
+      let saved = '';
+      try {
+        saved = (localStorage.getItem('iup_dteti_gsheet_url') || '').trim();
+      } catch (e) {
+        saved = '';
+      }
+      const blockedOldIds = ['AKfycbzoFA7aRM8WOfsQBrgrVMG0ZGhOTbumGz6gxK0pjmgeUJjEfABhV6-PufWLdMnTyw2q'];
+      if (!saved || blockedOldIds.some(id => saved.includes(id))) {
+        return String(DEFAULT_GSHEET_URL || '').trim();
+      }
+      return saved;
     }
 
     function getAuthToken(role) {
