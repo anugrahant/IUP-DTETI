@@ -634,17 +634,23 @@
     let applicants = [];
 
     function getGsheetUrl() {
-      let saved = '';
       try {
-        saved = (localStorage.getItem('iup_dteti_gsheet_url') || '').trim();
-      } catch (e) {
-        saved = '';
+        localStorage.removeItem('iup_dteti_gsheet_url');
+      } catch (e) {}
+      return String(DEFAULT_GSHEET_URL || '').trim();
+    }
+
+    async function postGsheet(payload, targetUrl) {
+      const url = String(targetUrl || getGsheetUrl() || '').trim();
+      if (!url) {
+        throw new Error('URL Google Apps Script belum diatur.');
       }
-      const blockedOldIds = ['AKfycbzoFA7aRM8WOfsQBrgrVMG0ZGhOTbumGz6gxK0pjmgeUJjEfABhV6-PufWLdMnTyw2q'];
-      if (!saved || blockedOldIds.some(id => saved.includes(id))) {
-        return String(DEFAULT_GSHEET_URL || '').trim();
-      }
-      return saved;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
     }
 
     function getAuthToken(role) {
