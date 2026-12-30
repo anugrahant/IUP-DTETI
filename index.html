@@ -713,7 +713,7 @@
     async function submitRoleLogin(e) {
       e.preventDefault();
       const role = document.getElementById('loginTargetRole').value;
-      const url = document.getElementById('loginGsheetUrl').value.trim();
+      const url = getGsheetUrl() || document.getElementById('loginGsheetUrl').value.trim();
       const password = document.getElementById('loginPasswordInput').value.trim();
       const err = document.getElementById('loginErrorMsg');
       const btn = document.getElementById('loginSubmitBtn');
@@ -724,7 +724,6 @@
         err.classList.remove('hidden');
         return;
       }
-      localStorage.setItem('iup_dteti_gsheet_url', url);
 
       btn.disabled = true;
       btn.innerHTML = '<span>Memverifikasi...</span>';
